@@ -3,13 +3,19 @@
 // Pour annoncer une mise à jour : ajouter un bloc en haut de la liste, avec un nouvel `id`.
 // Les `slides` du premier bloc forment le tuto, montré une seule fois par téléphone et par `id`.
 window.NEWS = [
-  { id: '2026-12-23', date: '23 décembre 2026', title: 'La grande mise à jour', slides: [
-    ['🔗', 'Invite en un geste', 'Dans la salle, touche « Copier » et envoie le lien : tes amis arrivent droit dans ta partie.'],
-    ['🐺🦴', 'Et voilà, croqué !', 'Ta cible est entourée quand elle est à portée. Croque-la et elle finit en tas d’os. Un vrai mouton ne rapporte rien !'],
-    ['😂💬', 'Réagis dans le chat', 'Touche la bulle, dans la salle ou en jeu : un smiley, une phrase toute prête ou ton propre texte.'],
-    ['🎯🌊🎪', '35 mondes à retenir', 'Chacun a son nom, son symbole et sa règle. L’hôte les choisit dans « Mondes ».'],
-    ['🎵', 'Une musique par univers', 'Le bouton « Son » coupe d’abord la musique, puis tous les bruits.'],
+  { id: '2026-12-23-pouvoirs', date: '23 décembre 2026', title: 'Pouvoirs et mini-points', slides: [
+    ['⚡👃🛡️🦷👻', 'Ramasse des pouvoirs', 'Passe sur une bulle : ton pouvoir s’affiche avec le temps qui reste. Toi seul le vois.'],
+    ['🐑👀', 'Le bluff continue', 'Les moutons ramassent aussi des bulles. Mais un mouton qui file à toute allure, c’est louche…'],
+    ['🐑 10 = 1', 'Des mini-points', 'Chaque vrai mouton croqué donne un mini-point. Dix mini-points font un point.'],
+    ['🐦‍⬛', 'Éliminé ? Effraie !', 'Tu deviens un corbeau. Survole le champ et touche « Effrayer » : les moutons détalent, les loups hésitent.'],
+    ['🔗💬', 'Invite et discute', 'Dans la salle, copie le lien pour tes amis. La bulle blanche ouvre le chat.'],
   ], items: [
+    ['Cinq pouvoirs', 'turbo, flair, bouclier, grand croc et cape. L’hôte peut les couper.'],
+    ['Mini-points', 'un par vrai mouton croqué, dix pour gagner un point.'],
+    ['Corbeau utile', 'une fois éliminé, ton cri fait fuir les moutons autour de toi.'],
+    ['Icônes', 'le son, la sortie et le croc se reconnaissent d’un coup d’œil.'],
+  ] },
+  { title: 'La grande mise à jour', items: [
     ['Jeu en ligne', 'on joue sans compte, avec un QR code ou un code à 4 lettres.'],
     ['Chat', 'réagis avec un smiley, une phrase toute prête ou ton propre texte.'],
     ['Lien d’invitation', 'copie-le et envoie-le : tes amis arrivent droit dans ta partie.'],

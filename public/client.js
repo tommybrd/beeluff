@@ -8,7 +8,7 @@ const WEB = !!window.makeSocket;
 let ws = null, retry = 0, wantIn = null;
 let me = 0, code = '', lan = '', S = null, round = null, you = 0, mask = 0;
 let snaps = [], offset = null, ents = new Map(), crows = new Map(), lightning = 0, fx = [];
-let beasts = new Map(), howl = null, dyn = {}, aim = 0, rainEnd = 0, danceOn = false, late = false, shake = 0, youAt = 0, reveal = null, call = null, cdUntil = 0, introEnd = 0, fogR = 0, dirty = true, sending = null;
+let beasts = new Map(), howl = null, dyn = {}, pow = null, nose = null, aim = 0, rainEnd = 0, danceOn = false, late = false, shake = 0, youAt = 0, reveal = null, call = null, cdUntil = 0, introEnd = 0, fogR = 0, dirty = true, sending = null;
 const inGame = () => S && S.phase !== 'lobby';
 const P = id => S && S.players.find(p => p.id === id);
 const mine = () => P(me);
@@ -67,7 +67,7 @@ document.addEventListener('visibilitychange', awake); addEventListener('pointerd
 
 function startRound(m) {
   round = m; you = m.you; mask = m.mask; snaps = []; offset = null; ents.clear(); crows.clear(); fx = [];
-  beasts.clear(); howl = null; dyn = {}; aim = 0; rainEnd = 0; danceOn = false; late = false; shake = 0; youAt = 0; Snd.theme(m.pack); reveal = null; call = null; lightning = 0; cdUntil = 0; fogR = m.sight; dirty = true;
+  beasts.clear(); howl = null; dyn = {}; pow = null; aim = 0; rainEnd = 0; danceOn = false; late = false; shake = 0; youAt = 0; Snd.theme(m.pack); reveal = null; call = null; lightning = 0; cdUntil = 0; fogR = m.sight; dirty = true;
   $('#result').classList.remove('show'); $('#toast').classList.remove('show'); $('#banner').classList.remove('show');
   introEnd = m.intro ? performance.now() + m.intro * 1000 : 0;
   const c = $('#card'); c.classList.toggle('show', !!m.intro);
@@ -92,7 +92,18 @@ function event(m) {
     case 'bonk': Snd.bonk(); if (e) fx.push({ k: 'word', s: 'Boïng', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.8 }); if (e) fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.45 }); break;
     case 'got': Snd.got(); buzz([40, 40, 90]); shake = 0.35; banner('Et voilà, croqué !', P(m.p) ? P(m.p).name + ' : +1 point' : '+1 point'); break;
     case 'eaten': Snd.eaten(); if (e) { fx.push({ k: 'word', s: 'Miam', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.9 }); fx.push({ k: 'wool', x: e.x, y: e.y, t: 0, d: 0.8 }); } break;
-    case 'oops': buzz(30); toast('Tu as croqué un vrai mouton : 0 point', 1.8); break;
+    case 'oops': {
+      buzz(30); const p = mine(), q = ents.get(you), M = LEVELS.mini; if (p) p.mini = m.n; counts(); const c = $('#minis'); c.classList.remove('up'); void c.offsetWidth; c.classList.add('up');
+      if (q) fx.push({ k: 'word', s: m.up ? '+1 point' : '+1 mini', c: '#ffd23f', x: q.x, y: q.y - 74, t: 0, d: 1.1 });
+      if (m.up) { Snd.goldgot(); toast(M + ' moutons croqués : +1 point !', 2.4, '#1fa35c'); } else toast('Vrai mouton : mini-point ' + m.n + ' sur ' + M, 1.6); break;
+    }
+    case 'item': Snd.item(); break;
+    case 'took': Snd.pop(); fx.push({ k: 'puff', x: m.x, y: m.y, t: 0, d: 0.4 }); break;
+    case 'power': { const w = LEVELS.powers[m.i]; if (!w) break; pow = { ...w, s: m.s, end: performance.now() + m.s * 1000 }; nose = null; if (w.k === 'croc') cdUntil = 0; Snd.power(); buzz([30, 30, 60]); toast(w.i + ' ' + w.n + ' : ' + w.d, 3, '#a04fd6'); powerBox(); break; }
+    case 'pwend': pow = null; nose = null; Snd.fade(); powerBox(); break;
+    case 'scent': nose = m.a; break;
+    case 'clang': Snd.clang(); if (e) fx.push({ k: 'word', s: 'Bling !', c: '#9fe0ff', x: e.x, y: e.y - 60, t: 0, d: 1 }); if (m.id === you) toast('Ton bouclier t’a sauvé !', 2, '#2f7de1'); break;
+    case 'blocked': buzz([60, 30, 60]); toast('Bouclier ! Tu es assommé', 2); break;
     case 'miss': Snd.miss(); { const q = ents.get(you); if (q) fx.push({ k: 'word', s: 'Raté', c: '#ffd23f', x: q.x, y: q.y - 60, t: 0, d: 0.9 }); } break;
     case 'swap': you = m.id; youAt = performance.now(); aim = 0; buzz([30, 30, 30]); toast('Mirage ! Tu as changé de mouton', 2.4); break;
     case 'mirage': Snd.mirage(); for (const q of ents.values()) if (q.live) fx.push({ k: 'puff', x: q.x, y: q.y, t: 0, d: 0.5 }); break;
@@ -108,7 +119,7 @@ function event(m) {
     case 'pop': Snd.pop(); break;
     case 'out': {
       Snd.out(); if (e) fx.push({ k: 'wool', x: e.x, y: e.y, t: 0, d: 0.8 });
-      if (m.p === me) { you = 0; mask = 0; release(); buzz([80, 60, 160]); toast(m.w ? 'Un vrai loup t’a eu ! Tu deviens un corbeau' : 'Croqué ! Tu deviens un corbeau', 3.5); paint(); }
+      if (m.p === me) { you = 0; mask = 0; pow = null; release(); buzz([80, 60, 160]); toast((m.w ? 'Un vrai loup t’a eu !' : 'Croqué !') + ' Tu es un corbeau : va effrayer les moutons', 4.5); paint(); }
       else if (P(m.p)) toast((m.w ? 'La meute a eu ' : 'Loup démasqué : ') + P(m.p).name, 2.6);
       break;
     }
@@ -142,7 +153,7 @@ function banner(t, sub) { const b = $('#banner'); b.replaceChildren(el('b', t), 
 
 let resT = 0;
 function endRound(m) {
-  reveal = new Map(m.reveal); call = null; you = 0; dyn = {}; danceOn = false; rainEnd = 0; release(); if (m.winner === me) Snd.win(); else Snd.lose();
+  reveal = new Map(m.reveal); call = null; you = 0; dyn = {}; pow = null; powerBox(); danceOn = false; rainEnd = 0; release(); if (m.winner === me) Snd.win(); else Snd.lose();
   const w = P(m.winner);
   const title = w ? (w.id === me ? 'Tu gagnes la manche !' : 'Manche gagnée par ' + w.name) : 'Temps écoulé, personne ne gagne';
   toast(title, 3); const r = round;
@@ -173,7 +184,7 @@ function board(title, gains, note) {
   const list = el('div', undefined, 'cols' + (S.players.length > 4 ? ' two' : ''));
   for (const p of [...S.players].sort((x, y) => y.score - x.score)) {
     const r = el('div', undefined, 'who'), i = el('i'); i.style.background = COLORS[p.color];
-    r.append(i, el('span', p.name)); if (gains && gains[p.id]) r.append(el('em', '+' + gains[p.id])); r.append(el('b', p.score)); list.append(r);
+    r.append(i, el('span', p.name)); if (gains && gains[p.id]) r.append(el('em', '+' + gains[p.id])); if (p.mini) r.append(el('small', '🐑 ' + p.mini + '/' + LEVELS.mini)); r.append(el('b', p.score)); list.append(r);
   }
   b.append(list); if (note) b.append(el('p', note)); b.classList.add('show'); return b;
 }
@@ -194,17 +205,27 @@ function paint() {
   $('#home').hidden = $('#news').hidden = !!S; $('#lobby').hidden = !lob; if (!lob) renaming(false);
   if (lob) lobby();
   if (game) {
-    const w = $('#wolves'); w.replaceChildren();
+    const w = $('#wolves'); w.replaceChildren(); w.classList.toggle('many', S.players.length > 6);
     for (const p of S.players) { const b = el('b', p.name[0].toUpperCase(), p.alive ? '' : 'out'); b.style.background = COLORS[p.color]; b.title = p.name; w.append(b); }
     const alive = !!you;
-    $('#bite').textContent = alive ? 'Croquer' : 'Croâ'; $('#baa').hidden = !alive; clovers();
+    const bt = $('#bite'), want = alive ? 'Croquer' : 'Effrayer';
+    if (bt.dataset.w !== want) { bt.dataset.w = want; bt.innerHTML = (alive ? '<svg viewBox="0 0 40 26" aria-hidden="true"><path d="M3 2h34v5l-5 7-5-7-7 7-7-7-5 7-5-7zM3 25h34v-3l-7-6-6 6-4-5-4 5-6-6-7 6z" fill="#fff"/></svg>' : '<svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 5c7-2 12 0 15 5 1-5 6-7 10-4l6 2-5 2c0 4-2 6-4 8 5 0 9-2 13-6-1 8-8 13-16 13-6 0-9-3-10-8C8 16 4 11 2 5z" fill="#fff"/></svg>') + '<span></span>'; bt.lastChild.textContent = want; }
+    $('#baa').hidden = !alive; clovers(); powerBox();
     if (S.phase === 'final' && !$('#result').querySelector('.big,p')) finale();
   }
   layout();
 }
+function counts() { const p = mine(), c = $('#minis'); c.hidden = !p; if (p) { c.textContent = '🐑 ' + (p.mini || 0) + '/' + LEVELS.mini; c.title = 'Mini-points'; } }
+// Pouvoir en cours, avec le temps qui reste.
+function powerBox() {
+  const b = $('#power'); b.hidden = !pow || !you; if (b.hidden) return;
+  b.children[0].textContent = pow.i; b.children[1].textContent = pow.n; b.children[2].getAnimations().forEach(a => a.cancel());
+  const left = Math.max(1, pow.end - performance.now()); b.children[2].animate([{ transform: `scaleX(${left / pow.s / 1000})` }, { transform: 'scaleX(0)' }], { duration: left, fill: 'forwards' });
+}
 function clovers() {
+  counts();
   const c = $('#clovers'), n = round && round.patches.length; c.hidden = !n || !you;
-  if (n) c.textContent = 'Trèfles ' + round.patches.filter((_, i) => mask & (1 << i)).length + '/' + n;
+  if (n) c.textContent = '🍀 ' + round.patches.filter((_, i) => mask & (1 << i)).length + '/' + n;
 }
 let qrDone = '';
 function webQR(link) {
@@ -301,12 +322,11 @@ $('#rename').onsubmit = e => {
   renaming(false);
 };
 $('#leave').onclick = () => tx({ t: 'leave' });
-$('#snd').onclick = e => { const m = Snd.cycle(); e.target.textContent = ['Son', 'Sans musique', 'Muet'][m]; e.target.classList.toggle('off', m === 2); };
+$('#snd').onclick = () => { const m = Snd.cycle(), b = $('#snd'), t = ['Son et musique', 'Musique coupée', 'Son coupé'][m]; b.dataset.m = m; b.setAttribute('aria-label', t); b.classList.toggle('off', m === 2); toast(t, 1.4); };
 let quitT = 0;
-$('#quit').onclick = e => {
-  if (e.target.dataset.sure) { delete e.target.dataset.sure; e.target.textContent = 'Quitter'; return tx({ t: 'leave' }); }
-  e.target.dataset.sure = 1; e.target.textContent = 'Vraiment ?'; clearTimeout(quitT);
-  quitT = setTimeout(() => { delete e.target.dataset.sure; e.target.textContent = 'Quitter'; }, 2500);
+$('#quit').onclick = () => {
+  const b = $('#quit'); clearTimeout(quitT); if (b.classList.contains('sure')) { b.classList.remove('sure'); return tx({ t: 'leave' }); }
+  b.classList.add('sure'); toast('Touche encore pour quitter la partie', 2.5, '#e8433f'); quitT = setTimeout(() => b.classList.remove('sure'), 2500);
 };
 
 // ---------- Mise en page ----------
@@ -344,6 +364,8 @@ function layout() {
     ay = bottom - joyR - 26; at($('#baa'), bx, ay - biteD / 2 - baaD / 2 - 14, baaD);
     at($('#talk'), jx, ay - joyR - 40, 44); $('#feed').style.top = SH - 12 + 'px';
   }
+  // Champ étroit : les compteurs se rangent en colonne dans la marge, à côté du champ.
+  stage.classList.toggle('slim', port && view.x > 66);
   if (old.s !== view.s || old.x !== view.x || old.y !== view.y) dirty = true;
   joyHome = { x: jx, y: ay };
   if (joy.id === null) at($('#joy'), jx, ay, joyR * 2);
@@ -368,8 +390,8 @@ addEventListener('pointermove', e => {
 });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerId === joy.id) release(); });
 function full(e) { if (e.pointerType === 'touch' && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
-const biteCd = () => (round && round.cd || 2.4) * 1000;
-function bite() { if (you) { if (performance.now() < cdUntil || S.phase !== 'play') return; cdUntil = performance.now() + biteCd(); } tx({ t: 'b', id: you ? aim : 0 }); }
+const biteCd = () => !you ? 3000 : pow && pow.k === 'croc' ? 900 : (round && round.cd || 2.4) * 1000;
+function bite() { if (performance.now() < cdUntil || S.phase !== 'play') return; cdUntil = performance.now() + biteCd(); tx({ t: 'b', id: you ? aim : 0 }); }
 // Cible du croc : le mouton à portée, de préférence dans la direction du joystick. On garde la même tant qu'elle reste valable.
 function pickAim(my) {
   if (!my || S.phase !== 'play' || my.st === 3) return 0;
@@ -377,7 +399,7 @@ function pickAim(my) {
   for (const e of ents.values()) {
     if (e === my || !e.live || e.st === 3 || e.st === 4) continue;
     const dx = e.x - my.x, dy = e.y - my.y, d = Math.hypot(dx, dy), off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - dir), Math.cos(Math.atan2(dy, dx) - dir)));
-    if (d > 118 || (d > 56 && off > 1.15)) continue;
+    if (d > (pow && pow.k === 'croc' ? 175 : 118) || (d > 56 && off > 1.15)) continue;
     const v = d + off * 60 - (e.id === aim ? 45 : 0); if (v < score) { score = v; best = e.id; }
   }
   return best;
@@ -462,17 +484,20 @@ function frame(ts) {
   for (const l of dyn.l || []) Draw.lamp(g, l[0], l[1], now);
   if (danceOn) danceHint(now);
   if (dyn.g) Draw.gold(g, dyn.g[0], dyn.g[1], now);
+  if (pow && performance.now() > pow.end + 600) { pow = null; powerBox(); }
+  if (my && pow) Draw.aura(g, my.x, my.y, (pow.end - performance.now()) / pow.s / 1000, pow.k, now);
   if (call) { const z = round.zones[call.z]; g.strokeStyle = '#fff'; g.lineWidth = 7; g.globalAlpha = 0.55 + Math.sin(now * 8) * 0.4; g.beginPath(); g.arc(z.x, z.y, z.r + 12, 0, 7); g.stroke(); g.globalAlpha = 1; }
   if (you) round.patches.forEach((p, i) => { if (mask & (1 << i)) { g.strokeStyle = '#fff'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(p.x - 18, p.y + 6); g.lineTo(p.x - 4, p.y + 20); g.lineTo(p.x + 22, p.y - 12); g.stroke(); } });
   if (my) { g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.ellipse(my.x, my.y + 25, 40, 13, 0, 0, 7); g.stroke(); }
   for (const w of beasts.values()) if (w.m === 1) Draw.lane(g, w, now);
   aim = you ? pickAim(my) : 0;
-  const items = [...ents.values(), ...beasts.values(), ...(dyn.d ? [{ dog: true, x: dyn.d[0], y: dyn.d[1], h: dyn.d[2], bark: dyn.d[3] }] : []), ...round.obstacles.filter(o => TALL.has(o.k)).map(o => ({ tree: o, y: o.y }))].sort((a, b) => a.y - b.y);
+  const items = [...ents.values(), ...beasts.values(), ...(dyn.d ? [{ dog: true, x: dyn.d[0], y: dyn.d[1], h: dyn.d[2], bark: dyn.d[3] }] : []), ...(dyn.o || []).map(o => ({ item: true, x: o[0], y: o[1], i: o[2] })), ...round.obstacles.filter(o => TALL.has(o.k)).map(o => ({ tree: o, y: o.y }))].sort((a, b) => a.y - b.y);
   for (const e of items) {
     if (e.tree) { g.globalAlpha = 0.94; Draw.tall(g, e.tree, round, now); g.globalAlpha = 1; continue; }
     if (e.dog) { Draw.dog(g, e, now); continue; }
     if (e.beast) { Draw.beast(g, e, now); continue; }
-    g.globalAlpha = Math.max(0, e.a); Draw.sheep(g, e, scale, now); g.globalAlpha = 1;
+    if (e.item) { Draw.item(g, e.x, e.y, (LEVELS.powers[e.i] || {}).i || '?', now); continue; }
+    g.globalAlpha = Math.max(0, e === my && pow && pow.k === 'cape' ? 0.45 : e.a); Draw.sheep(g, e, scale, now); g.globalAlpha = 1;
   }
   for (const q of dyn.f || []) Draw.falling(g, q[0], q[1], q[2] / 100, round.fall.k);
   Draw.air(g, round, now, performance.now() < rainEnd && round.pack !== 'hiver');
@@ -482,6 +507,7 @@ function frame(ts) {
   { const q = aim && ents.get(aim), ready = performance.now() >= cdUntil; if (q) Draw.target(g, q.x, q.y, col, ready, now); $('#bite').classList.toggle('lock', !!q && ready); }
   if (my) {
     const fresh = performance.now() - youAt < 1600, y = my.y - 50 - Math.abs(Math.sin(now * 4)) * 7, big = S.phase === 'intro' || fresh ? 2.1 : 1;
+    if (pow && pow.k === 'flair' && nose !== null) Draw.scent(g, my.x, my.y, nose, now);
     g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 3.5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(my.x - 10 * big, y - 12 * big); g.lineTo(my.x + 10 * big, y - 12 * big); g.lineTo(my.x, y); g.closePath(); g.stroke(); g.fill();
     if (S.phase === 'intro' || fresh) { g.font = '900 34px ui-rounded,system-ui,sans-serif'; Draw.label(g, 'C’est toi', Math.max(90, Math.min(round.W - 90, my.x)), y - 36, '#fff'); }
   }

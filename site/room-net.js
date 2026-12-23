@@ -45,7 +45,7 @@
     put(o) { Object.assign(this.pub, o); if (this.net) quiet(this.net.presence(o)); }
     setState() {
       const s = this.state();
-      this.put({ host: 1, st: { p: s.phase, c: s.cfg, h: s.host, r: s.round, l: s.players.map(p => [p.id, p.name, p.color, p.score, +p.ai, +p.on, +p.alive, this.players.get(p.id).peer || '']) } });
+      this.put({ host: 1, st: { p: s.phase, c: s.cfg, h: s.host, r: s.round, l: s.players.map(p => [p.id, p.name, p.color, p.score, +p.ai, +p.on, +p.alive, this.players.get(p.id).peer || '', p.mini]) } });
       this.onstate && this.onstate(s);
     }
     setRound() {
@@ -56,7 +56,7 @@
       super.snapshot();
       if (!this.net) return;
       this.ring = this.ring.filter(e => this.clock - e.a < 2.5).slice(-14);
-      const rows = this.ents.map(e => [e.id, Math.round(e.x), Math.round(e.y), e.h, this.status(e)]);
+      const rows = this.ents.map(e => [e.id, Math.round(e.x), Math.round(e.y), e.h, this.status(e) + (this.caped(e) ? 8 : 0)]);
       this.put({
         sn: { n: Math.round(this.clock * 1000), l: this.flash > 0 ? 1 : 0, e: pack(rows), d: this.ents.filter(e => e.dead && e.p).map(e => [e.id, e.p.id]),
           c: this.humans().filter(p => !p.alive && p.ws).map(p => [p.id, Math.round(p.crow.x), Math.round(p.crow.y)]), w: this.beastRows(), x: this.extraRows() },
@@ -157,7 +157,7 @@
       const s = JSON.stringify(d.st), S = d.st;
       if (s !== st) {
         st = s; data = { t: 'state', code, phase: S.p, cfg: S.c, host: S.h, round: S.r,
-          players: S.l.map(p => ({ id: num(p[0]), name: clean(p[1]), color: num(p[2]) & 7, score: num(p[3]), ai: !!p[4], on: !!p[5], alive: !!p[6] })) };
+          players: S.l.map(p => ({ id: num(p[0]), name: clean(p[1]), color: num(p[2]) & 7, score: num(p[3]), ai: !!p[4], on: !!p[5], alive: !!p[6], mini: num(p[8]) })) };
         say(data);
       }
       if (S.p === 'lobby') { rd = ''; } else if (d.rd) {
@@ -172,6 +172,8 @@
         e.forEach(r => { if (dead.has(r[0])) r.push(dead.get(r[0])); });
         const y = roundNow.you && e.find(r => r[0] === roundNow.you), alive = data.players.find(p => p.id === me);
         if (roundNow.sight && y && alive && alive.alive && S.p === 'play' && !n.l) e = e.filter(r => Math.hypot(r[1] - y[1], r[2] - y[2]) < roundNow.sight || (roundNow.lights || []).some(l => Math.hypot(r[1] - l.x, r[2] - l.y) < l.r));
+        // Loup sous une cape : caché aux joueurs encore en vie.
+        e = e.filter(r => { const cape = r[4] >= 8; r[4] &= 7; return !cape || r[0] === roundNow.you || !alive || !alive.alive; });
         vis = new Set(e.map(r => r[0]));
         say({ t: 's', n: snapN, l: n.l ? 1 : 0, c: n.c || [], w: n.w || [], x: n.x || {}, e });
       }
@@ -179,7 +181,7 @@
         if (q <= seq) continue; seq = q;
         if (to && to !== me || !x) continue;
         if (x.k === 'swap' && roundNow) roundNow.you = x.id;
-        if (roundNow && roundNow.sight && x.id && x.k !== 'out' && vis && !vis.has(x.id)) continue;
+        if (roundNow && x.id && x.k !== 'out' && x.k !== 'swap' && vis && !vis.has(x.id)) continue;
         say(x);
       }
     }

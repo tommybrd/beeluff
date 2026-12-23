@@ -174,5 +174,14 @@ const publicMap = k => ({ map: k, W, H, gate: GATE, patches: [], zones: [], sigh
 // Réactions toutes prêtes du chat (les smileys, puis les phrases).
 const SMILEYS = ['😂', '😱', '😡', '😎', '🤫', '👀', '🐑', '🐺', '🦴', '👏'];
 const PHRASES = ['Et voilà, croqué !', 'Je t’ai vu !', 'C’est pas moi !', 'Bêêê…', 'Bien joué !', 'Oups…', 'Miam !', 'Tous à l’enclos !', 'Encore une !', 'On y va ?'];
-const LEVELS = { smileys: SMILEYS, phrases: PHRASES, packs: PACKS, list: Object.entries(MAPS).map(([k, m]) => ({ k, n: m.name, i: m.icon, p: m.pack })) };
-module.exports = { W, H, GATE, MAPS, SMILEYS, PHRASES, LEVELS, publicMap };
+// Pouvoirs à ramasser : clé, icône, nom, durée en secondes, explication.
+const POWERS = [
+  { k: 'turbo', i: '⚡', n: 'Turbo', s: 7, d: 'tu cours bien plus vite' },
+  { k: 'flair', i: '👃', n: 'Flair', s: 7, d: 'une flèche montre le loup le plus proche' },
+  { k: 'bouclier', i: '🛡️', n: 'Bouclier', s: 12, d: 'le prochain croc rebondit sur toi' },
+  { k: 'croc', i: '🦷', n: 'Grand croc', s: 8, d: 'tu croques plus loin et plus souvent' },
+  { k: 'cape', i: '👻', n: 'Cape', s: 6, d: 'les autres ne te voient plus, sauf si tu croques' },
+];
+const MINI = 10; // moutons croqués pour gagner 1 point
+const LEVELS = { powers: POWERS, mini: MINI, smileys: SMILEYS, phrases: PHRASES, packs: PACKS, list: Object.entries(MAPS).map(([k, m]) => ({ k, n: m.name, i: m.icon, p: m.pack })) };
+module.exports = { W, H, GATE, MAPS, SMILEYS, PHRASES, POWERS, MINI, LEVELS, publicMap };

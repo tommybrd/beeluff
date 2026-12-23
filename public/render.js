@@ -374,6 +374,23 @@ const Draw = (() => {
     c.globalAlpha = 0.25 + k * 0.3; oval(c, x, y + 8, 56 * (0.45 + k * 0.55), 36 * (0.45 + k * 0.55), INK); c.globalAlpha = 0.9; c.strokeStyle = '#e8433f'; c.lineWidth = 4; c.beginPath(); c.ellipse(x, y + 8, 56, 36, 0, 0, T); c.stroke(); c.globalAlpha = 1;
     if (k > 0.55) { const q = (k - 0.55) / 0.45, h = y - (1 - q * q) * 520, col = { apple: '#e8433f', snow: '#ffffff', coco: '#8a5a3a' }[kind]; circ(c, x, h, 21, INK); circ(c, x, h, 17, col); circ(c, x - 6, h - 6, 5, 'rgba(255,255,255,.55)'); if (kind === 'apple') { c.fillStyle = '#4c9a43'; c.beginPath(); c.ellipse(x + 8, h - 21, 9, 4.5, -0.5, 0, T); c.fill(); } }
   }
+  // Objet à ramasser : une bulle qui flotte, avec le symbole du pouvoir.
+  function item(c, x, y, icon, time) {
+    const b = Math.sin(time * 3.2 + x) * 4; oval(c, x, y + 24, 19, 6, 'rgba(43,27,61,.25)');
+    c.globalAlpha = 0.35 + Math.sin(time * 5) * 0.1; circ(c, x, y - 4 + b, 37, '#fff6b0'); c.globalAlpha = 1;
+    circ(c, x, y - 4 + b, 27, INK); circ(c, x, y - 4 + b, 23.5, '#fffaf0'); circ(c, x, y - 1 + b, 20, '#ffe58a');
+    c.font = '27px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(icon, x, y - 2 + b); c.textBaseline = 'alphabetic';
+    circ(c, x - 10, y - 15 + b, 4, 'rgba(255,255,255,.9)');
+  }
+  // Pouvoir en cours autour de ton mouton (ton écran seulement) : l'arc se vide avec le temps.
+  function aura(c, x, y, k, kind, time) {
+    c.lineCap = 'round'; for (const [w, col] of [[11, INK], [6, '#ffd23f']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, 53, -Math.PI / 2, -Math.PI / 2 + T * Math.max(0.01, k)); c.stroke(); }
+    if (kind === 'bouclier') { c.globalAlpha = 0.3 + Math.sin(time * 6) * 0.08; circ(c, x, y, 47, '#9fe0ff'); c.globalAlpha = 1; }
+    if (kind === 'turbo') { c.strokeStyle = '#fff'; c.lineWidth = 4; for (let i = 0; i < 3; i++) { const q = (time * 3 + i / 3) % 1; c.globalAlpha = 1 - q; c.beginPath(); c.arc(x, y + 24, 14 + q * 26, 0.3, 2.8); c.stroke(); } c.globalAlpha = 1; }
+  }
+  function scent(c, x, y, a, time) {
+    const r = 76 + Math.sin(time * 9) * 5; c.save(); c.translate(x + Math.cos(a) * r, y + Math.sin(a) * r); c.rotate(a); c.lineJoin = 'round'; c.beginPath(); c.moveTo(20, 0); c.lineTo(-12, -16); c.lineTo(-4, 0); c.lineTo(-12, 16); c.closePath(); c.strokeStyle = INK; c.lineWidth = 9; c.stroke(); c.fillStyle = '#ff7ab8'; c.fill(); c.restore();
+  }
   function gold(c, x, y, time) {
     const p = 1 + Math.sin(time * 5) * 0.08; c.globalAlpha = 0.35; circ(c, x, y, 52 * p, '#fff2a0'); c.globalAlpha = 1; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(x, y + 4); c.quadraticCurveTo(x + 4, y + 20, x - 6, y + 30); c.stroke();
     for (const [q, col] of [[14.5, INK], [11.5, '#ffd23f']]) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78; circ(c, x + Math.cos(a) * 12 * p, y + Math.sin(a) * 12 * p, q, col); }
@@ -409,5 +426,5 @@ const Draw = (() => {
     oval(c, w * 0.8, h * 0.66, w * 0.75, h * 0.24, '#6fb24a'); oval(c, w * 0.15, h * 0.74, w * 0.85, h * 0.26, '#8fcf5b');
     c.fillStyle = '#8fcf5b'; c.fillRect(0, h * 0.76, w, h * 0.24);
   }
-  return { tufts, beast, lane, warn, sheep, crow, field, tall, air, stream, tide, lamp, falling, gold, dog, target, label, shape, sky, circ, star, ZONES, INK };
+  return { item, aura, scent, tufts, beast, lane, warn, sheep, crow, field, tall, air, stream, tide, lamp, falling, gold, dog, target, label, shape, sky, circ, star, ZONES, INK };
 })();

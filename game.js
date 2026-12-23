@@ -1,5 +1,5 @@
 'use strict';
-const { W, H, GATE, MAPS, SMILEYS, PHRASES, publicMap } = require('./maps');
+const { W, H, GATE, MAPS, SMILEYS, PHRASES, POWERS, MINI, publicMap } = require('./maps');
 
 const SPEED = 108;          // identique pour les loups et les moutons
 const TURN = 7;             // rad/s, identique aussi
@@ -28,6 +28,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const quant = a => Math.round(a / STEP16) * STEP16;
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const has = (p, k) => !!(p && p.pw && p.pw.k === k);
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
@@ -39,7 +40,7 @@ class Room {
     this.players = new Map();
     this.nextPid = 1;
     this.phase = 'lobby';
-    this.cfg = { maps: Object.keys(MAPS), target: 10, flock: 26, ai: 0, lvl: 1 };
+    this.cfg = { maps: Object.keys(MAPS), target: 10, flock: 26, ai: 0, lvl: 1, pw: 1 };
     this.queue = [];
     this.ents = [];
     this.round = 0;
@@ -64,7 +65,7 @@ class Room {
     let color = 0; while (used.has(color)) color++;
     const p = {
       id: this.nextPid++, name, token, ws: ws || null, ai: !!ai, color, score: 0, gain: 0,
-      input: null, ent: null, alive: false, gone: 0, crow: { x: W / 2, y: H / 2 }, cawCd: 0, mask: 0, gz: 0,
+      input: null, ent: null, alive: false, gone: 0, crow: { x: W / 2, y: H / 2 }, cawCd: 0, mask: 0, gz: 0, mini: 0, pw: null,
     };
     this.players.set(p.id, p);
     if (!ai) this.sendState();
@@ -95,6 +96,7 @@ class Room {
     if ([5, 10, 15].includes(c.target)) this.cfg.target = c.target;
     if ([18, 26, 36].includes(c.flock)) this.cfg.flock = c.flock;
     if ([0, 1, 2].includes(c.lvl)) this.cfg.lvl = c.lvl;
+    if ([0, 1].includes(c.pw)) this.cfg.pw = c.pw;
     if (Number.isInteger(c.ai)) {
       this.cfg.ai = clamp(c.ai, 0, Math.min(5, MAX_PLAYERS - this.humans().length));
       const bots = [...this.players.values()].filter(p => p.ai);
@@ -116,7 +118,7 @@ class Room {
     return {
       t: 'state', code: this.code, phase: this.phase, cfg: this.cfg, host: h ? h.id : 0, round: this.round,
       players: [...this.players.values()].map(p => ({
-        id: p.id, name: p.name, color: p.color, score: p.score, ai: p.ai, on: p.ai || !!p.ws, alive: p.alive,
+        id: p.id, name: p.name, color: p.color, score: p.score, ai: p.ai, on: p.ai || !!p.ws, alive: p.alive, mini: p.mini,
       })),
     };
   }
@@ -133,7 +135,9 @@ class Room {
   event(m, ent) {
     for (const p of this.players.values()) if (p.ws && (!ent || this.sees(p, ent))) this.send(p, { t: 'ev', ...m });
   }
+  caped(e) { return this.phase === 'play' && has(e.p, 'cape') && !e.dead; }
   sees(p, e) {
+    if (e.p !== p && p.alive && this.caped(e)) return false;
     const s = MAPS[this.map].sight;
     if (!s || this.phase !== 'play' || this.flash > 0 || !p.alive || !p.ent) return true;
     return p.ent === e || dist(p.ent, e) < s || (MAPS[this.map].lights || []).some(l => dist(l, e) < l.r);
@@ -143,7 +147,7 @@ class Room {
   start() {
     if (this.phase !== 'lobby' && this.phase !== 'final') return 'La partie est déjà lancée.';
     if (this.players.size < 2) return 'Il faut au moins 2 loups. Invite quelqu’un ou ajoute un loup automatique.';
-    for (const p of this.players.values()) { p.score = 0; p.gain = 0; }
+    for (const p of this.players.values()) { p.score = 0; p.gain = 0; p.mini = 0; }
     this.round = 0; this.queue = [];
     this.startRound();
     return null;
@@ -177,7 +181,7 @@ class Room {
     this.ents = ids.map(id => this.makeEnt(id));
     this.ents.sort((a, b) => a.id - b.id);
     const slots = shuffle([...this.ents]);
-    for (const p of this.players.values()) { p.ent = null; p.alive = false; p.mask = 0; p.gz = 0; p.gain = 0; p.input = null; }
+    for (const p of this.players.values()) { p.ent = null; p.alive = false; p.mask = 0; p.gz = 0; p.gain = 0; p.input = null; p.pw = null; }
     wolves.forEach((p, i) => { p.ent = slots[i]; slots[i].p = p; p.alive = true; if (p.ai) p.ent.hunt.t = rand(...AI[this.cfg.lvl].first); });
     this.sendState();
     for (const p of this.players.values()) this.send(p, this.roundMsg(p));
@@ -206,7 +210,7 @@ class Room {
   endRound(p, why) {
     if (this.phase !== 'play') return;
     if (p) p.gain += 2;
-    this.dance = false; this.gust = 0; this.falls = []; this.golden = null;
+    this.dance = false; this.gust = 0; this.falls = []; this.golden = null; this.items = []; for (const q of this.players.values()) q.pw = null;
     this.phase = 'reveal'; this.t = REVEAL; this.nap = false; this.call = null;
     this.reveal = this.ents.filter(e => e.p).map(e => [e.id, e.p.id]);
     const gains = {};
@@ -240,26 +244,34 @@ class Room {
     const e = p.ent;
     if (e.cd > 0 || e.ko > 0) return;
     const o = id ? this.ents.find(o => o.id === id) : null;
-    e.tgt = o && o !== e && !o.dead && !(o.ko > 0) && dist(e, o) < BITE.trust ? o : this.aimFor(e);
+    e.tgt = o && o !== e && !o.dead && !(o.ko > 0) && dist(e, o) < (has(p, 'croc') ? 255 : BITE.trust) ? o : this.aimFor(e);
     // Sans mouton à portée, le bond peut viser un vrai loup.
     e.prey = e.tgt ? null : this.beasts.find(w => w.mode !== 'leave' && dist(e, w) < 135 && Math.abs(angDiff(Math.atan2(w.y - e.y, w.x - e.x), e.h)) < 1.2) || null;
-    e.bite = BITE.time; e.hit = false; e.cd = MAPS[this.map].cd || 2.4;
+    e.bite = BITE.time; e.hit = false; e.cd = has(p, 'croc') ? 0.9 : MAPS[this.map].cd || 2.4;
+    if (has(p, 'cape')) this.lose(p);
     e.seen = this.elapsed;
     this.event({ k: 'bite', id: e.id }, e);
   }
 
   aimFor(e) {
-    let best = null, score = 1e9;
+    let best = null, score = 1e9; const reach = has(e.p, 'croc') ? 175 : BITE.reach;
     for (const o of this.ents) {
       if (o === e || o.dead || o.ko > 0) continue;
       const d = dist(e, o), off = Math.abs(angDiff(Math.atan2(o.y - e.y, o.x - e.x), e.h));
-      if (d < 56 || (d < BITE.reach && off < 1.15)) { const v = d + off * 60; if (v < score) { score = v; best = o; } }
+      if (d < 56 || (d < reach && off < 1.15)) { const v = d + off * 60; if (v < score) { score = v; best = o; } }
     }
     return best;
   }
   caw(p) {
     if (p.cawCd > 0) return;
-    p.cawCd = 0.9; this.event({ k: 'caw', p: p.id });
+    p.cawCd = 3; this.event({ k: 'caw', p: p.id });
+    // Le cri du corbeau effraie les bêtes autour de lui. Les joueurs, eux, choisissent de fuir ou non.
+    if (this.phase !== 'play') return;
+    const busy = this.nap || this.dance || this.call !== null || this.lamps.length;
+    for (const e of this.ents) {
+      if (e.dead || e.ko > 0 || e.b.leave || (e.p && (!e.p.ai || busy)) || dist(e, p.crow) > 160) continue;
+      e.b.sd = quant(Math.atan2(e.y - p.crow.y, e.x - p.crow.x) + rand(-0.4, 0.4)); e.b.sc = rand(0.7, 1.2); e.b.mode = 'pause'; e.b.t = rand(0.3, 1.6);
+    }
   }
   // Chat : 60 caractères, 3 messages d'affilée puis un toutes les 1,5 s.
   // Un joueur éliminé voit tout le champ : pendant la manche, il n'a droit qu'aux réactions toutes prêtes, pour ne pas dénoncer les autres.
@@ -287,17 +299,60 @@ class Room {
     }
     if (best.p) this.kill(best, p);
     // Un vrai mouton croqué meurt : le troupeau diminue, et tout le monde a moins de cachettes.
-    else { best.dead = 4; best.v = 0; best.bite = 0; this.event({ k: 'eaten', id: best.id }, best); if (p) this.send(p, { t: 'ev', k: 'oops', on: best.id }); }
+    else { best.dead = 4; best.v = 0; best.bite = 0; this.event({ k: 'eaten', id: best.id }, best);
+      // Mini-points : dix moutons croqués valent un point.
+      if (p) { const up = ++p.mini >= MINI; if (up) { p.mini = 0; p.gain++; } this.send(p, { t: 'ev', k: 'oops', n: p.mini, up: up ? 1 : 0 }); }
+    }
   }
 
   kill(o, by, beast) {
     const v = o.p;
-    v.alive = false; o.dead = 4; o.v = 0;
+    if (o.safe > this.elapsed) return;
+    if (has(v, 'bouclier')) {
+      o.safe = this.elapsed + 1.2; this.lose(v, 1); this.event({ k: 'clang', id: o.id }, o);
+      if (by && by.ent) { Object.assign(by.ent, { ko: 2.2, v: 0, bite: 0 }); this.send(by, { t: 'ev', k: 'blocked' }); }
+      return;
+    }
+    v.pw = null; v.alive = false; o.dead = 4; o.v = 0;
     v.crow.x = o.x; v.crow.y = o.y; v.input = null;
     if (by) { by.gain++; this.send(by, { t: 'ev', k: 'got', p: v.id }); }
     this.event({ k: 'out', id: o.id, p: v.id, w: beast ? 1 : 0 });
     this.sendState();
     this.checkEnd();
+  }
+
+  // ---------- Pouvoirs ----------
+  lose(p, broken) { p.pw = null; this.send(p, { t: 'ev', k: 'pwend', b: broken || 0 }); }
+  give(p, i) {
+    p.pw = { k: POWERS[i].k, t: POWERS[i].s, n: 0 }; if (p.pw.k === 'croc') p.ent.cd = 0;
+    this.send(p, { t: 'ev', k: 'power', i, s: POWERS[i].s });
+  }
+  powers(dt, wolves) {
+    if (!this.cfg.pw) return;
+    this.iT -= dt;
+    if (this.iT <= 0) {
+      this.iT = rand(8, 13);
+      if (this.items.length < 2 && this.elapsed < 110) {
+        const s = this.freeSpot(40), it = { x: clamp(s.x, this.B[0] + 20, this.B[2] - 20), y: clamp(s.y, this.B[1] + 25, this.B[3] - 20), i: Math.floor(Math.random() * POWERS.length), t: 13 };
+        this.items.push(it); this.event({ k: 'item' });
+        // Des moutons vont aussi le chercher : voir quelqu'un le prendre ne prouve rien.
+        for (const e of shuffle(this.ents.filter(e => !e.b.leave && !e.dead && dist(e, it) < 400)).slice(0, 5)) if (Math.random() < 0.45) Object.assign(e.b, { goal: { x: it.x, y: it.y }, mode: 'walk', t: 9, aim: rand(0, 0.8), snack: it });
+      }
+    }
+    for (const it of this.items) {
+      it.t -= dt;
+      const e = this.ents.find(e => !e.dead && !(e.ko > 0) && dist(e, it) < 34 && (e.p ? e.p.alive : e.b.snack === it)); if (!e) continue;
+      it.t = 0; this.event({ k: 'took', x: Math.round(it.x), y: Math.round(it.y) }); if (e.p) this.give(e.p, it.i);
+    }
+    this.items = this.items.filter(it => it.t > 0);
+    for (const e of wolves) {
+      const w = e.p && e.p.pw; if (!w) continue;
+      w.t -= dt; if (w.t <= 0) { this.lose(e.p); continue; }
+      if (w.k === 'flair' && (w.n -= dt) <= 0) {
+        w.n = 0.7; const o = wolves.filter(o => o !== e && o.p && o.p.alive).sort((a, b) => dist(a, e) - dist(b, e))[0];
+        if (o) this.send(e.p, { t: 'ev', k: 'scent', a: Math.round(Math.atan2(o.y - e.y, o.x - e.x) * 100) / 100 });
+      }
+    }
   }
 
   betray(e) { e.expose = 2.2; e.seen = this.elapsed; this.event({ k: 'betray', id: e.id }, e); }
@@ -327,6 +382,7 @@ class Room {
 
   think(e, dt) {
     const b = e.b;
+    if (b.sc > 0 && !b.leave) { b.sc -= dt; e.want = b.sd; return; }
     if (this.beasts.length && !b.leave) {
       const f = this.flee(e, dt);
       if (f !== null) { e.want = f; b.mode = 'pause'; b.t = rand(0.1, 1.4); return; }
@@ -376,11 +432,11 @@ class Room {
   thinkWolf(e, dt) {
     const h = e.hunt, L = AI[this.cfg.lvl];
     if (this.elapsed > 100) h.t = Math.min(h.t, 1.5);
-    if (this.call !== null || this.nap || this.dance || this.lamps.some(l => dist(l, e) < LAMP + 12) || this.beasts.length) { h.target = null; return this.think(e, dt); }
+    if (this.call !== null || this.nap || this.dance || this.lamps.some(l => dist(l, e) < LAMP + 12) || e.b.sc > 0 || this.beasts.length) { h.target = null; return this.think(e, dt); }
     if (!h.target) {
       h.t -= dt;
       if (h.t <= 0) {
-        const near = this.ents.filter(o => o !== e && !o.dead && !o.ko && dist(o, e) < L.sight);
+        const near = this.ents.filter(o => o !== e && !o.dead && !o.ko && !this.caped(o) && dist(o, e) < L.sight);
         const sus = near.filter(o => o.seen !== undefined && this.elapsed - o.seen < L.memory);
         h.target = sus.length && Math.random() < L.trust ? pick(sus) : near.length ? pick(near) : null;
         h.left = 8; h.aim = 0;
@@ -400,7 +456,7 @@ class Room {
   resetExtras() {
     const m = MAPS[this.map];
     this.B = [40, 104, W - 40, H - 28]; this.gust = 0; this.wS = 0; this.wT = 5; this.wDir = Math.random() < 0.5 ? -1 : 1;
-    this.dance = false; this.dT = 6; this.falls = []; this.fT = 3; this.swapT = rand(11, 15); this.golden = null; this.gT = 6;
+    this.dance = false; this.dT = 6; this.falls = []; this.fT = 3; this.swapT = rand(11, 15); this.golden = null; this.gT = 6; this.items = []; this.iT = rand(6, 9);
     this.dog = m.dog ? { x: 410, y: 300, h: 1, t: 0, to: { x: 410, y: 600 }, near: 0, bark: 0 } : null;
     this.lamps = Array.from({ length: m.lamps || 0 }, (_, i) => ({ x: i ? 650 : 170, y: i ? 860 : 260, to: { x: 410, y: 580 } }));
   }
@@ -413,6 +469,7 @@ class Room {
 
   extras(dt) {
     const m = MAPS[this.map], wolves = this.ents.filter(e => e.p && e.p.alive);
+    this.powers(dt, wolves);
     for (const e of wolves) if (e.litCd > 0) e.litCd -= dt;
     if (m.wind) {
       this.wT -= dt;
@@ -528,6 +585,7 @@ class Room {
     if (this.lamps.length) x.l = this.lamps.map(l => [r(l.x), r(l.y)]);
     if (this.falls.length) x.f = this.falls.map(f => [r(f.x), r(f.y), r(f.age / FALL * 100)]);
     if (this.golden) x.g = [r(this.golden.x), r(this.golden.y)];
+    if (this.items.length) x.o = this.items.map(i => [r(i.x), r(i.y), i.i]);
     if (m.shrink) x.b = this.B.map(r);
     if (m.wind) x.w = r(this.gust);
     return x;
@@ -757,9 +815,9 @@ class Room {
         if (p && p.alive && p.ai) this.thinkWolf(e, dt);
         else if (p && p.alive && p.ws && this.phase === 'play') e.want = p.input;
         else if (!p || p.alive) this.think(e, dt);
-        const go = e.want !== null;
+        const go = e.want !== null, V = has(p, 'turbo') ? S * 1.6 : S;
         const slow = m.mud && m.mud.some(z => dist(z, e) < z.r) ? 0.48 : 1;
-        e.v = clamp(e.v + (go ? 1 : -1) * S * 7 * dt, 0, S);
+        e.v = clamp(e.v + (go ? 1 : -1) * V * 7 * dt, 0, V);
         if (go) e.h += clamp(angDiff(e.want, e.h), -TURN * dt, TURN * dt);
         const vx = Math.cos(e.h) * e.v * slow, vy = Math.sin(e.h) * e.v * slow, k = m.ice ? Math.min(1, dt * 1.5) : 1;
         e.vx += (vx - e.vx) * k; e.vy += (vy - e.vy) * k; e.x += e.vx * dt; e.y += e.vy * dt;
@@ -812,7 +870,7 @@ class Room {
     let full = null;
     for (const p of this.players.values()) {
       if (!p.ws || p.ws.readyState !== 1 || p.ws.bufferedAmount > 60000) continue;
-      if (MAPS[this.map].sight && p.alive && this.phase === 'play' && this.flash <= 0) {
+      if (p.alive && this.phase === 'play' && ((MAPS[this.map].sight && this.flash <= 0) || this.ents.some(e => e.p !== p && this.caped(e)))) {
         // Le brouillard est appliqué ici : le téléphone ne reçoit même pas les moutons cachés.
         p.ws.send(JSON.stringify({ ...base, e: rows.filter((_, i) => this.sees(p, this.ents[i])) }));
       } else p.ws.send(full || (full = JSON.stringify({ ...base, e: rows })));

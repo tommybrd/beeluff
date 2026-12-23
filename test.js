@@ -71,11 +71,29 @@ for (const map of ['trefles', 'enclos', 'brouillard', 'sieste', 'meute']) {
 { // Croquer un vrai mouton le tue : il disparaît, sans point et sans éliminer de joueur
   const { r, ps } = room('trefles', 2, 0); run(r, 5.1); const a = ps[0].ent, v = r.ents.find(e => !e.p), n = r.ents.length;
   Object.assign(ps[1].ent, { x: 700, y: 1000 }); r.ents = [a, ps[1].ent, v]; Object.assign(a, { x: 300, y: 300, h: 0 }); Object.assign(v, { x: 380, y: 300 }); v.b.t = 9;
-  r.bite(ps[0], v.id); run(r, 0.6); assert(v.dead > 0, 'mouton mort'); assert.equal(ps[0].gain, 0); assert(ps[1].alive && r.phase === 'play' && n > 3);
+  r.bite(ps[0], v.id); run(r, 0.6); assert(v.dead > 0, 'mouton mort'); assert.equal(ps[0].gain, 0); assert.equal(ps[0].mini, 1); assert(ps[0].ws.log.some(m => m.k === 'oops' && m.n === 1)); assert(ps[1].alive && r.phase === 'play' && n > 3);
   run(r, 4.2); assert(!r.ents.includes(v), 'mouton retiré du troupeau'); console.log('ok mouton croqué');
 }
 { // Noms des mondes : courts, tous différents, chacun avec son symbole
   const L = Object.values(MAPS); assert.equal(new Set(L.map(m => m.name)).size, 35); assert.equal(new Set(L.map(m => m.icon)).size, 35); for (const m of L) assert(m.name.length <= 16 && m.icon, m.name); console.log('ok noms des mondes');
+}
+{ // Mini-points : le dixième mouton rapporte un point
+  const { r, ps } = room('trefles', 2, 0); run(r, 5.1); ps[0].mini = 9; const v = r.ents.find(e => !e.p); r.strike(ps[0].ent, v); assert.equal(ps[0].mini, 0); assert.equal(ps[0].gain, 1); console.log('ok mini-points');
+}
+{ // Pouvoirs : ramassage, effets, secret
+  const go = i => { const { r, ps } = room('trefles', 3, 0); run(r, 5.1); r.ents = ps.map(p => p.ent); ps.forEach((p, k) => Object.assign(p.ent, { x: 200 + k * 200, y: 800, h: 0 })); r.iT = 99; r.items = [{ x: 200, y: 800, i, t: 9 }]; ps.forEach(p => { p.ws.log.length = 0; }); run(r, 0.1); return { r, ps, a: ps[0], b: ps[1], c: ps[2] }; };
+  const names = require('./maps').POWERS.map(p => p.k);
+  for (const k of names) { const { r, a, b } = go(names.indexOf(k)); assert.equal(a.pw.k, k); assert.equal(r.items.length, 0); assert(a.ws.log.some(m => m.k === 'power')); assert(!b.ws.log.some(m => m.k === 'power'), 'le pouvoir reste secret'); assert(b.ws.log.some(m => m.k === 'took')); run(r, 13); assert.equal(a.pw, null, k + ' prend fin'); }
+  { const { r, a } = go(0), x = a.ent.x; r.input(a, 0); run(r, 1); assert(a.ent.x - x > 130, 'turbo'); }
+  { const { r, a } = go(1); run(r, 0.2); assert(a.ws.log.some(m => m.k === 'scent' && Math.abs(m.a) < 0.2), 'flair'); }
+  { const { r, a, b } = go(2); Object.assign(b.ent, { x: 290, y: 800, h: Math.PI }); r.bite(b, a.ent.id); run(r, 0.5); assert(a.alive && b.ent.ko > 0 && !a.pw, 'bouclier'); run(r, 5); b.ent.cd = 0; r.bite(b, a.ent.id); run(r, 0.5); assert(!a.alive, 'bouclier à usage unique'); }
+  { const { r, a, b } = go(3); Object.assign(b.ent, { x: 365, y: 800 }); r.bite(a, b.ent.id); run(r, 0.6); assert(!b.alive, 'grand croc'); }
+  { const { r, a, b } = go(4); run(r, 0.2); const last = p => p.ws.log.filter(m => m.t === 's').pop().e.map(e => e[0]); assert(!last(b).includes(a.ent.id) && last(a).includes(a.ent.id), 'cape'); r.bite(a, 0); run(r, 0.2); assert(last(b).includes(a.ent.id), 'croquer retire la cape'); }
+  { const { r } = room('trefles', 2, 0); r.phase = 'lobby'; r.setCfg({ pw: 0 }); r.start(); run(r, 40); assert.equal(r.items.length, 0); }
+  console.log('ok pouvoirs');
+}
+{ // Corbeau : son cri fait fuir les moutons proches
+  const { r, ps } = room('trefles', 3, 0); run(r, 5.1); const v = r.ents.find(e => !e.p); r.kill(ps[0].ent, null); Object.assign(v, { x: 400, y: 800 }); r.ents = [ps[1].ent, ps[2].ent, v]; Object.assign(ps[0].crow, { x: 350, y: 800 }); Object.assign(ps[1].ent, { x: 100, y: 200 }); Object.assign(ps[2].ent, { x: 300, y: 780 }); r.bite(ps[0], 0); const w = ps[2].ent.x; run(r, 0.7); assert(v.x > 440, 'le mouton fuit'); assert(Math.abs(ps[2].ent.x - w) < 5, 'un joueur choisit'); console.log('ok corbeau');
 }
 { // Chat : nettoyé, limité, et sans texte libre pour un joueur éliminé pendant la manche
   const { r, ps } = room('trefles', 3, 0), got = p => p.ws.log.filter(m => m.t === 'chat').map(m => m.x); r.chat(ps[0], '  Salut\n\u200b les   loups ' + 'x'.repeat(90)); assert.equal(Array.from(got(ps[1])[0]).length, 60); assert(got(ps[1])[0].startsWith('Salut les loups'));
