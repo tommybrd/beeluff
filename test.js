@@ -1,0 +1,84 @@
+'use strict';
+// Parties complètes accélérées, sans réseau : vérifie les règles et la fin des manches.
+const assert = require('assert');
+const { Room, ST } = require('./game');
+const { MAPS, W, H } = require('./maps');
+const fake = () => ({ readyState: 1, bufferedAmount: 0, log: [], send(s) { this.log.push(JSON.parse(s)); } });
+function room(map, n, ai) {
+  const r = new Room('TEST'), ps = [];
+  for (let i = 0; i < n; i++) ps.push(r.addPlayer({ name: 'J' + i, token: 't' + i, ws: fake() }));
+  r.setCfg({ maps: [map], ai, target: 5 }); assert.equal(r.start(), null); return { r, ps };
+}
+const run = (r, s, f) => { for (let t = 0; t < s; t += 0.025) { if (f && f() === false) return; r.step(0.025); } };
+
+for (const map of ['trefles', 'enclos', 'brouillard', 'sieste', 'meute']) {
+  const { r, ps } = room(map, 2, 3); const why = {};
+  run(r, 3000, () => { if (r.phase === 'final') return false; for (const e of r.ents) assert(e.x >= 39 && e.x <= W - 39 && e.y >= 100 && e.y <= H - 27, 'hors du champ'); });
+  for (const m of ps[0].ws.log) if (m.t === 'end') why[m.why] = (why[m.why] || 0) + 1;
+  assert.equal(r.phase, 'final', map + ' ne se termine pas');
+  console.log('ok', map.padEnd(11), r.round, 'manches', JSON.stringify(why));
+}
+{ // Croquer un loup, puis un mouton
+  const { r, ps } = room('trefles', 3, 0); run(r, 5.1); const [a, b, c] = ps;
+  r.ents = r.ents.filter(e => e.p); Object.assign(a.ent, { x: 700, y: 250, h: 0 }); Object.assign(b.ent, { x: 760, y: 250 }); Object.assign(c.ent, { x: 300, y: 300 });
+  r.bite(a); run(r, 0.4); assert(!b.alive && a.gain === 1 && r.phase === 'play');
+  const pub = c.ws.log.find(m => m.k === 'out'); assert(!('by' in pub), 'le croqueur ne doit pas être annoncé');
+  console.log('ok croquer');
+}
+{ // Aucune fuite d'identité pendant la manche, brouillard filtré
+  const { r, ps } = room('brouillard', 2, 0); run(r, 5.2); ps[0].ws.log.length = 0; run(r, 5);
+  for (const m of ps[0].ws.log) if (m.t === 's') { assert(m.e.length < r.ents.length); for (const e of m.e) assert.equal(e.length, 5); }
+  console.log('ok brouillard et secret');
+}
+{ // Bouger pendant la sieste trahit, s'arrêter non
+  const { r, ps } = room('sieste', 2, 0); run(r, 5.1); r.evT = 0; r.input(ps[0], 0); ps[0].ent.x = 200; ps[0].ent.y = 200; run(r, 1.4);
+  assert.equal(r.status(ps[0].ent), ST.exposed); assert.equal(r.status(ps[1].ent), ST.nap); console.log('ok sieste');
+}
+{ // Trèfles
+  const { r, ps } = room('trefles', 2, 0); run(r, 5.1);
+  for (const z of MAPS.trefles.patches) { r.ents = r.ents.filter(e => e.p); ps[0].ent.x = z.x; ps[0].ent.y = z.y; ps[0].ent.v = 0; run(r, 1.8); }
+  assert.equal(r.phase, 'reveal'); assert.equal(ps[0].score, 2); console.log('ok trèfles');
+}
+{ // Vrais loups : la charge élimine, l'esquive et l'arbre sauvent, la morsure fait fuir
+  const setup = () => { const { r, ps } = room('meute', 3, 0); run(r, 5.1); r.ents = r.ents.filter(e => e.p); r.evT = 99;
+    const [a, b, c] = ps.map(p => p.ent); Object.assign(a, { x: 300, y: 250, v: 0 }); Object.assign(b, { x: 700, y: 1000, v: 0 }); Object.assign(c, { x: 100, y: 1000, v: 0 });
+    const w = { id: 1, x: 120, y: 250, h: 0, mode: 'aim', t: 0.95, age: 0, left: 1, target: a }; r.beasts = [w]; return { r, ps, w }; };
+  let t = setup(); run(t.r, 2); assert(!t.ps[0].alive && t.ps[1].alive && t.r.phase === 'play', 'la charge doit éliminer');
+  assert(t.ps[1].ws.log.some(m => m.k === 'out' && m.w === 1));
+  t = setup(); t.r.input(t.ps[0], Math.PI / 2); run(t.r, 2); assert(t.ps[0].alive, 'esquive possible');
+  t = setup(); Object.assign(t.ps[0].ent, { x: 720, y: 400 }); Object.assign(t.w, { x: 480, y: 400 }); run(t.r, 2.2); assert(t.ps[0].alive, 'abri derrière un arbre');
+  t = setup(); Object.assign(t.ps[0].ent, { x: 200, h: Math.PI }); t.r.bite(t.ps[0]); run(t.r, 0.4); assert.equal(t.w.mode, 'leave'); run(t.r, 5); assert.equal(t.r.beasts.length, 0);
+  console.log('ok vrais loups');
+}
+{ // Niveau de l'IA : réglable par valeurs connues seulement
+  const r = new Room('T'); r.addPlayer({ name: 'a', token: 'a', ws: fake() }); assert.equal(r.cfg.lvl, 1);
+  r.setCfg({ lvl: 2 }); assert.equal(r.cfg.lvl, 2); r.setCfg({ lvl: 7 }); r.setCfg({ lvl: '0' }); assert.equal(r.cfg.lvl, 2); console.log('ok niveau IA');
+}
+{ // Croc entre joueurs : cible choisie à l'écran, foule autour, cible qui s'éloigne, retard réseau
+  const go = (dx, dy, move, crowd, lag) => {
+    const { r, ps } = room('trefles', 3, 0); run(r, 5.1); const [a, b] = ps.map(p => p.ent), sheep = r.ents.filter(e => !e.p);
+    r.ents = [...ps.map(p => p.ent), ...sheep.slice(0, crowd)]; Object.assign(a, { x: 300, y: 300, h: 0 }); Object.assign(b, { x: 300 + dx, y: 300 + dy, h: 0 }); Object.assign(ps[2].ent, { x: 100, y: 1000 });
+    sheep.slice(0, crowd).forEach((e, i) => { e.x = 300 + Math.cos(i * 1.6 + 0.8) * 60; e.y = 300 + Math.sin(i * 1.6 + 0.8) * 60; e.b.t = 9; });
+    if (move) r.input(ps[1], move === 1 ? 0 : Math.PI / 2); run(r, lag); r.bite(ps[0], b.id); run(r, 0.5); return !ps[1].alive;
+  };
+  assert(go(100, 0, 0, 0, 0)); assert(go(70, 40, 0, 4, 0), 'dans la foule'); assert(go(95, 0, 1, 0, 0.3), 'cible qui fuit'); assert(go(80, 0, 2, 4, 0.35), 'cible qui tourne');
+  assert(!go(320, 0, 0, 0, 0), 'hors de portée'); console.log('ok croc entre joueurs');
+}
+{ // Tous les mondes : manche complète avec un loup muet, sans position invalide
+  for (const k of Object.keys(MAPS)) { const { r } = room(k, 1, 3); run(r, 170, () => { if (r.phase === 'reveal') return false; for (const e of r.ents) assert(isFinite(e.x) && e.x >= 39 && e.x <= W - 39 && e.y >= 103 && e.y <= H - 27, k); }); assert.equal(r.phase, 'reveal', k); }
+  console.log('ok', Object.keys(MAPS).length, 'mondes');
+}
+{ // Croquer un vrai mouton le tue : il disparaît, sans point et sans éliminer de joueur
+  const { r, ps } = room('trefles', 2, 0); run(r, 5.1); const a = ps[0].ent, v = r.ents.find(e => !e.p), n = r.ents.length;
+  Object.assign(ps[1].ent, { x: 700, y: 1000 }); r.ents = [a, ps[1].ent, v]; Object.assign(a, { x: 300, y: 300, h: 0 }); Object.assign(v, { x: 380, y: 300 }); v.b.t = 9;
+  r.bite(ps[0], v.id); run(r, 0.6); assert(v.dead > 0, 'mouton mort'); assert.equal(ps[0].gain, 0); assert(ps[1].alive && r.phase === 'play' && n > 3);
+  run(r, 4.2); assert(!r.ents.includes(v), 'mouton retiré du troupeau'); console.log('ok mouton croqué');
+}
+{ // Échange de moutons : chacun garde son rôle, sur un autre mouton
+  const { r, ps } = room('mirage', 2, 0); run(r, 5.1); const old = ps[0].ent; r.swapT = 0; run(r, 0.1); assert(ps[0].alive && ps[0].ent !== old && ps[0].ent.p === ps[0] && !old.p);
+  assert(ps[0].ws.log.some(m => m.k === 'swap' && m.id === ps[0].ent.id)); console.log('ok échange');
+}
+{ // Départ d'un joueur : la manche se termine proprement
+  const { r, ps } = room('enclos', 2, 0); run(r, 6); ps[1].ws = null; run(r, 21); assert.equal(r.players.size, 1); assert.equal(r.phase, 'reveal');
+  run(r, 9); assert.equal(r.phase, 'lobby'); console.log('ok départ');
+}

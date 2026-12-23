@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bêêluff</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2b1b3d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23fffaf0'/><circle cx='16' cy='18' r='8' fill='%232b1b3d'/><circle cx='13' cy='17' r='1.6' fill='%23ffd23f'/><circle cx='19' cy='17' r='1.6' fill='%23ffd23f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="safe"></div>
+<div id="stage">
+  <canvas id="cv"></canvas>
+
+  <div id="hud" hidden>
+    <div id="wolves" aria-label="Loups encore cachés"></div>
+    <div id="tools">
+      <button id="snd" class="mini" aria-label="Couper le son">Son</button>
+      <button id="quit" class="mini">Quitter</button>
+    </div>
+    <div id="clovers" hidden></div>
+    <div id="toast" role="status"></div>
+    <div id="joy"><i></i></div>
+    <button id="baa" class="act">Bêê</button>
+    <button id="bite" class="act">Croquer</button>
+    <div id="card"><h2></h2><p></p><b></b></div>
+    <div id="result"></div>
+  </div>
+</div>
+
+<main id="menu">
+  <h1>Bêêluff</h1>
+  <section id="home">
+    <p class="lead">Vous êtes des loups déguisés en moutons. Fonds-toi dans le troupeau, repère les autres loups et croque-les.</p>
+    <label for="name">Ton pseudo</label>
+    <input id="name" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false">
+    <div id="joinbox">
+      <label for="code">Code de la partie</label>
+      <div class="row"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button id="join" class="big">Rejoindre</button></div>
+    </div>
+    <button id="create" class="big alt">Créer une partie</button>
+  </section>
+  <section id="lobby" hidden>
+    <div class="invite">
+      <img id="qr" alt="QR code pour rejoindre la partie">
+      <div><span>Code</span><strong id="lcode"></strong><small id="url"></small></div>
+    </div>
+    <ul id="plist"></ul>
+    <button id="edit" class="link">Changer mon pseudo</button>
+    <form id="rename" hidden>
+      <label for="newname">Nouveau pseudo</label>
+      <div class="row"><input id="newname" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="big">Valider</button></div>
+    </form>
+    <div id="cfg">
+      <div class="opt"><span>Loups automatiques</span><div class="seg" data-k="ai"><button data-v="0">0</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
+      <div class="opt"><span>Niveau de l’IA</span><div class="seg" data-k="lvl"><button data-v="0">Facile</button><button data-v="1">Moyen</button><button data-v="2">Difficile</button></div></div>
+      <div class="opt"><span>Troupeau</span><div class="seg" data-k="flock"><button data-v="18">Petit</button><button data-v="26">Moyen</button><button data-v="36">Grand</button></div></div>
+      <div class="opt"><span>Points pour gagner</span><div class="seg" data-k="target"><button data-v="5">5</button><button data-v="10">10</button><button data-v="15">15</button></div></div>
+      <details id="wbox"><summary><span>Mondes</span><b id="wcount"></b></summary>
+        <div id="quick"><button type="button" data-q="all">Tous</button><button type="button" data-q="six">6 au hasard</button></div>
+        <div id="worlds"></div>
+      </details>
+    </div>
+    <button id="start" class="big">Lancer la partie</button>
+    <p id="wait"></p>
+    <button id="leave" class="link">Quitter la salle</button>
+  </section>
+  <p id="err" role="alert"></p>
+</main>
+<div id="net" hidden>Connexion perdue, on te reconnecte…</div>
+<script>
+// Si un fichier manque ou plante au démarrage, on le dit au lieu de laisser des boutons morts.
+window.addEventListener('error', function (e) {
+  if (window.READY || (e.target && e.target.tagName === 'IMG')) return;
+  document.getElementById('err').innerHTML = 'Le jeu ne s’est pas chargé en entier. <button id="again" type="button">Recharger</button>';
+  document.getElementById('again').onclick = function () { location.reload(); };
+}, true);
+</script>
+<script src="levels.js"></script>
+<script src="audio.js"></script>
+<script src="render.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
