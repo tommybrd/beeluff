@@ -69,14 +69,44 @@ const Draw = (() => {
     c.beginPath(); c.moveTo(6, 17); c.lineTo(17, 32); c.lineTo(5, 31); c.closePath(); c.fill();
   }
 
+  // Mouton ou loup croqué : un petit tas d'os. L'écharpe d'un loup reste posée dessus.
+  function bones(c, e, time) {
+    if (!e.boneT) e.boneT = time;
+    const k = Math.min(1, (time - e.boneT) / 0.32), pop = 1 + Math.sin(k * Math.PI) * 0.28, d = Math.cos(e.h) < 0 ? -1 : 1, B = '#fff6df', S = '#e6d6b4';
+    const bone = (x, y, a, l, w = 7) => {
+      c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round';
+      for (const [q, col] of [[3, INK], [0, B]]) { c.strokeStyle = col; c.lineWidth = w + q * 1.7; c.beginPath(); c.moveTo(-l, 0); c.lineTo(l, 0); c.stroke(); for (const s of [-1, 1]) for (const v of [-1, 1]) circ(c, s * (l + 1.5), v * w * 0.52, w * 0.62 + q * 0.85, col); }
+      c.restore();
+    };
+    oval(c, e.x, e.y + 22, 36, 10, 'rgba(43,27,61,.22)');
+    c.save(); c.translate(e.x, e.y + (1 - k) * -10); c.scale(d * pop, pop);
+    bone(-4, 17, 0.18, 21); bone(-6, 14, -0.42, 19);
+    // Côtes
+    c.lineCap = 'round'; for (const [w, col] of [[9, INK], [4.6, B]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-27, 3); c.quadraticCurveTo(-10, -7, 8, 1); c.stroke(); for (const x of [-20, -11, -2]) { c.beginPath(); c.moveTo(x, -1); c.quadraticCurveTo(x - 7, 9, x + 1, 16); c.stroke(); } }
+    // Crâne
+    c.translate(21, 2); c.rotate(0.16);
+    if (e.wolf) for (const x of [-9, 5]) { c.fillStyle = B; c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 5, -8); c.lineTo(x - 1, -23); c.lineTo(x + 6, -9); c.closePath(); c.fill(); c.stroke(); }
+    oval(c, 0, -2, 17, 14.5, INK); oval(c, 9, 7, 12.5, 9, INK); oval(c, 0, -2, 14, 11.5, B); oval(c, 9, 7, 9.5, 6, B); oval(c, -3, 3, 9, 4, S);
+    circ(c, -4, -3, 4.2, INK); circ(c, 7, -3, 4.2, INK); circ(c, 15, 5, 1.8, INK);
+    c.strokeStyle = INK; c.lineWidth = 1.8; for (const x of [5, 9, 13]) { c.beginPath(); c.moveTo(x, 8); c.lineTo(x, 12); c.stroke(); }
+    c.restore();
+    if (e.wolf && e.color) { c.save(); c.translate(e.x, e.y + 11); c.lineCap = 'round'; for (const [w, col] of [[15, INK], [9.5, e.color]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-d * 24, 2); c.quadraticCurveTo(-d * 8, 13, d * 7, 6); c.moveTo(-d * 20, 4); c.lineTo(-d * 26, 17); c.stroke(); } c.restore(); }
+  }
+  // Touffes de laine qui s'envolent au moment du croc.
+  function tufts(c, x, y, k) {
+    c.globalAlpha = 1 - k * k; for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, r = 14 + (34 + i % 3 * 13) * Math.sqrt(k), px = x + Math.cos(a) * r, py = y - 6 + Math.sin(a) * r * 0.7 + k * k * 22, s = (9 - i % 3 * 1.6) * (1 - k * 0.35); circ(c, px, py, s + 2.2, INK); circ(c, px, py, s, '#fffaf0'); circ(c, px - 2, py - 2, s * 0.5, '#fff'); } c.globalAlpha = 1;
+  }
+
   // e : {x,y,h,st,walk,idle,color?}  mode wolf : loup démasqué
   function sheep(c, e, s, time) {
     const cos = Math.cos(e.h), sin = Math.sin(e.h), st = e.st;
+    if (st === 4) return bones(c, e, time);
+    e.boneT = 0;
     oval(c, e.x, e.y + 25, 33, 9, 'rgba(43,27,61,.2)');
     c.save(); c.translate(e.x, e.y);
     const spr = woolSprite(s, e.tint || 0);
     const wolf = e.wolf;
-    if (st === 3 || st === 4) {
+    if (st === 3) {
       c.rotate((cos < 0 ? -1 : 1) * 0.12);
       if (wolf) {
         oval(c, 0, 6, 32, 19, INK); oval(c, 0, 5, 29.4, 16.4, WOLF);
@@ -264,6 +294,13 @@ const Draw = (() => {
     c.beginPath(); c.rect(705, 18, 190, 72); c.fill(); c.stroke();
     c.fillStyle = roof; c.beginPath(); c.moveTo(682, 26); c.lineTo(730, -44); c.lineTo(870, -44); c.lineTo(918, 26); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#2a1626'; c.beginPath(); c.roundRect(762, 34, 76, 56, [30, 30, 0, 0]); c.fill(); c.restore();
+    // Pancarte en bois avec le nom du monde, à gauche de la bergerie.
+    if (r.name) {
+      const t = (r.icon || '') + ' ' + r.name; let z = 30; const font = () => { c.font = '900 ' + z + 'px ui-rounded,system-ui,sans-serif'; return c.measureText(t).width; }; let tw = font(); while (tw > 236 && z > 20) { z--; tw = font(); }
+      const bw = tw + 34, bx = -14; c.strokeStyle = INK; c.lineWidth = 4; c.fillStyle = '#8a5a3a'; for (const q of [24, bw - 36]) { c.beginPath(); c.roundRect(bx + q, 38, 11, 34, 3); c.fill(); c.stroke(); }
+      c.fillStyle = '#d9a566'; c.beginPath(); c.roundRect(bx, -6, bw, 50, 9); c.fill(); c.stroke(); c.strokeStyle = '#bd8648'; c.lineWidth = 2.5; line([bx + 10, 6], [bx + bw - 12, 6]); line([bx + 10, 35], [bx + bw - 12, 35]);
+      c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t, bx + 17, 20); c.textBaseline = 'alphabetic';
+    }
     for (const o of r.obstacles || []) {
       if (o.k === 'hay') {
         oval(c, o.x, o.y + o.r * 0.12, o.r + 5, o.r * 0.95, 'rgba(43,27,61,.22)');
@@ -372,5 +409,5 @@ const Draw = (() => {
     oval(c, w * 0.8, h * 0.66, w * 0.75, h * 0.24, '#6fb24a'); oval(c, w * 0.15, h * 0.74, w * 0.85, h * 0.26, '#8fcf5b');
     c.fillStyle = '#8fcf5b'; c.fillRect(0, h * 0.76, w, h * 0.24);
   }
-  return { beast, lane, warn, sheep, crow, field, tall, air, stream, tide, lamp, falling, gold, dog, target, label, shape, sky, circ, star, ZONES, INK };
+  return { tufts, beast, lane, warn, sheep, crow, field, tall, air, stream, tide, lamp, falling, gold, dog, target, label, shape, sky, circ, star, ZONES, INK };
 })();

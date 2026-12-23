@@ -26,8 +26,11 @@
     <div id="toast" role="status"></div>
     <div id="joy"><i></i></div>
     <button id="baa" class="act">Bêê</button>
+    <button id="talk" class="act" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path fill="currentColor" d="M4 3h16a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 5v-5H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><g fill="#2b1b3d"><circle cx="7.5" cy="10" r="1.5"/><circle cx="12" cy="10" r="1.5"/><circle cx="16.500" cy="10" r="1.500"/></g></svg></button>
+    <div id="feed" aria-live="polite"></div>
     <button id="bite" class="act">Croquer</button>
     <div id="card"><h2></h2><p></p><b></b></div>
+    <div id="banner" role="status"></div>
     <div id="result"></div>
   </div>
 </div>
@@ -49,6 +52,11 @@
       <img id="qr" alt="QR code pour rejoindre la partie">
       <div><span>Code</span><strong id="lcode"></strong><small id="url"></small></div>
     </div>
+    <div id="invite">
+      <label for="link">Lien d’invitation</label>
+      <div class="row"><input id="link" readonly><button id="copy" class="big" type="button">Copier</button></div>
+      <button id="send" class="link" type="button" hidden>Envoyer le lien…</button>
+    </div>
     <ul id="plist"></ul>
     <button id="edit" class="link">Changer mon pseudo</button>
     <form id="rename" hidden>
@@ -67,10 +75,26 @@
     </div>
     <button id="start" class="big">Lancer la partie</button>
     <p id="wait"></p>
+    <div id="lchat"><div id="log" aria-live="polite"></div><button id="ltalk" class="big alt" type="button">Écrire dans le chat</button></div>
     <button id="leave" class="link">Quitter la salle</button>
   </section>
   <p id="err" role="alert"></p>
+  <section id="news" aria-labelledby="newst"><h2 id="newst">Nouveautés</h2></section>
 </main>
+<div id="chat" role="dialog" aria-label="Chat" hidden>
+  <div class="head"><b>Chat</b><button id="cclose" type="button" class="mini">Fermer</button></div>
+  <div id="smileys"></div>
+  <div id="phrases"></div>
+  <form id="cform" class="row"><input id="ctext" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Ton message" aria-label="Ton message"><button class="big">Envoyer</button></form>
+</div>
+<div id="tour" role="dialog" aria-modal="true" aria-label="Nouveautés" hidden>
+  <div class="card">
+    <div class="head"><b>Quoi de neuf ?</b><button id="tclose" type="button" aria-label="Fermer">×</button></div>
+    <div id="slides" tabindex="0"></div>
+    <div id="dots" aria-hidden="true"></div>
+    <button id="tnext" class="big" type="button">Suivant</button>
+  </div>
+</div>
 <div id="net" hidden>Connexion perdue, on te reconnecte…</div>
 <script>
 // Si un fichier manque ou plante au démarrage, on le dit au lieu de laisser des boutons morts.
@@ -81,6 +105,7 @@ window.addEventListener('error', function (e) {
 }, true);
 </script>
 <script src="levels.js"></script>
+<script src="news.js"></script>
 <script src="audio.js"></script>
 <script src="render.js"></script>
 <script src="client.js"></script>

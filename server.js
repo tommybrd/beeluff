@@ -94,6 +94,7 @@ wss.on('connection', ws => {
       case 'i': room.input(me, m.a); break;
       case 'b': room.bite(me, Number.isInteger(m.id) ? m.id : 0); break;
       case 'm': room.baa(me); break;
+      case 'say': room.chat(me, typeof m.x === 'string' ? m.x.slice(0, 300) : ''); break;
       case 'name': room.rename(me, cleanName(m.name)); break;
       case 'cfg': if (host) room.setCfg(m.cfg); break;
       case 'start': if (host) { const e = room.start(); if (e) say({ t: 'err', m: e }); } break;

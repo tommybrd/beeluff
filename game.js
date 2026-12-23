@@ -1,5 +1,5 @@
 'use strict';
-const { W, H, GATE, MAPS, publicMap } = require('./maps');
+const { W, H, GATE, MAPS, SMILEYS, PHRASES, publicMap } = require('./maps');
 
 const SPEED = 108;          // identique pour les loups et les moutons
 const TURN = 7;             // rad/s, identique aussi
@@ -261,6 +261,17 @@ class Room {
     if (p.cawCd > 0) return;
     p.cawCd = 0.9; this.event({ k: 'caw', p: p.id });
   }
+  // Chat : 60 caractères, 3 messages d'affilée puis un toutes les 1,5 s.
+  // Un joueur éliminé voit tout le champ : pendant la manche, il n'a droit qu'aux réactions toutes prêtes, pour ne pas dénoncer les autres.
+  chat(p, text) {
+    const x = Array.from(String(text || '').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim()).slice(0, 60).join(''), now = Date.now();
+    if (!x) return;
+    if (this.phase === 'play' && !p.alive && !SMILEYS.includes(x) && !PHRASES.includes(x)) return this.send(p, { t: 'nochat', m: 'Éliminé : seulement les réactions toutes prêtes jusqu’à la fin de la manche.' });
+    p.talk = Math.min(3, (p.talk === undefined ? 3 : p.talk) + (now - (p.talkAt || now)) / 1500); p.talkAt = now;
+    if (p.talk < 1) return this.send(p, { t: 'nochat', m: 'Doucement, attends une seconde.' });
+    p.talk--; this.all({ t: 'chat', p: p.id, x });
+  }
+
   baa(p) {
     if (this.phase !== 'play' || !p.alive || p.cawCd > 0) return;
     p.cawCd = 0.7; this.event({ k: 'baa', id: p.ent.id }, p.ent);

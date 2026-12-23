@@ -34,9 +34,11 @@ const tx = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 function reset() {
   me = 0; code = ''; S = null; round = null; snaps = []; wantIn = null; reveal = null; ents.clear(); crows.clear();
   store('beeluff', null); if (ws) { const w = ws; ws = null; w.close(); }
-  $('#net').hidden = true; paint();
+  $('#net').hidden = true; chatOpen(false); $('#log').replaceChildren(); $('#feed').replaceChildren(); paint();
 }
 function err(t) { $('#err').textContent = t; }
+// Partie quittée : l'adresse n'y ramène plus, et on peut en créer une autre.
+function forget() { try { history.replaceState(null, '', location.pathname); } catch {} $('#create').hidden = false; $('#code').value = ''; }
 
 function on(m) {
   if (m.t === 'joined') {
@@ -51,9 +53,11 @@ function on(m) {
   else if (m.t === 'ev') event(m);
   else if (m.t === 'end') endRound(m);
   else if (m.t === 'final') finale();
+  else if (m.t === 'chat') heard(m);
+  else if (m.t === 'nochat') { if (inGame()) toast(m.m, 2.5); else err(m.m); }
   else if (m.t === 'err') { if (m.gone) reset(); else if (!me) { wantIn = null; if (ws) { const w = ws; ws = null; w.close(); } } err(m.m); }
   else if (m.t === 'warn') { err(m.m); if (inGame()) toast(m.m, 4); }
-  else if (m.t === 'left') { if (!WEB) history.replaceState(null, '', location.pathname); reset(); }
+  else if (m.t === 'left') { forget(); reset(); }
 }
 
 // L'écran reste allumé pendant la partie : si le téléphone de l'hôte s'endort, tout le monde est coupé.
@@ -64,10 +68,10 @@ document.addEventListener('visibilitychange', awake); addEventListener('pointerd
 function startRound(m) {
   round = m; you = m.you; mask = m.mask; snaps = []; offset = null; ents.clear(); crows.clear(); fx = [];
   beasts.clear(); howl = null; dyn = {}; aim = 0; rainEnd = 0; danceOn = false; late = false; shake = 0; youAt = 0; Snd.theme(m.pack); reveal = null; call = null; lightning = 0; cdUntil = 0; fogR = m.sight; dirty = true;
-  $('#result').classList.remove('show'); $('#toast').classList.remove('show');
+  $('#result').classList.remove('show'); $('#toast').classList.remove('show'); $('#banner').classList.remove('show');
   introEnd = m.intro ? performance.now() + m.intro * 1000 : 0;
   const c = $('#card'); c.classList.toggle('show', !!m.intro);
-  c.children[0].textContent = m.name; c.children[1].textContent = m.rule;
+  c.children[0].textContent = m.icon + ' ' + m.name; c.children[1].textContent = m.rule;
   if (!m.intro && !you) toast('Tu entres en jeu à la prochaine manche', 4);
   release(); paint();
 }
@@ -86,8 +90,8 @@ function event(m) {
     case 'baa': Snd.baa(); if (e) fx.push({ k: 'baa', e, t: 0, d: 0.9 }); break;
     case 'bite': Snd.bite(); if (e) fx.push({ k: 'word', s: 'Croc !', c: '#ff8a7a', x: e.x, y: e.y - 62, t: 0, d: 0.6 }); break;
     case 'bonk': Snd.bonk(); if (e) fx.push({ k: 'word', s: 'Boïng', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.8 }); if (e) fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.45 }); break;
-    case 'got': Snd.got(); buzz([40, 40, 90]); shake = 0.35; toast('Miam ! Tu as croqué ' + (P(m.p) ? P(m.p).name : 'un loup') + ' : +1', 2.6, '#1fa35c'); break;
-    case 'eaten': Snd.eaten(); if (e) { fx.push({ k: 'word', s: 'Miam', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.9 }); fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.5 }); } break;
+    case 'got': Snd.got(); buzz([40, 40, 90]); shake = 0.35; banner('Et voilà, croqué !', P(m.p) ? P(m.p).name + ' : +1 point' : '+1 point'); break;
+    case 'eaten': Snd.eaten(); if (e) { fx.push({ k: 'word', s: 'Miam', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.9 }); fx.push({ k: 'wool', x: e.x, y: e.y, t: 0, d: 0.8 }); } break;
     case 'oops': buzz(30); toast('Tu as croqué un vrai mouton : 0 point', 1.8); break;
     case 'miss': Snd.miss(); { const q = ents.get(you); if (q) fx.push({ k: 'word', s: 'Raté', c: '#ffd23f', x: q.x, y: q.y - 60, t: 0, d: 0.9 }); } break;
     case 'swap': you = m.id; youAt = performance.now(); aim = 0; buzz([30, 30, 30]); toast('Mirage ! Tu as changé de mouton', 2.4); break;
@@ -103,7 +107,7 @@ function event(m) {
     case 'goldgone': if (!$('#toast').textContent.includes('+1')) toast('Quelqu’un a mangé le trèfle d’or', 2); break;
     case 'pop': Snd.pop(); break;
     case 'out': {
-      Snd.out(); if (e) fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.6 });
+      Snd.out(); if (e) fx.push({ k: 'wool', x: e.x, y: e.y, t: 0, d: 0.8 });
       if (m.p === me) { you = 0; mask = 0; release(); buzz([80, 60, 160]); toast(m.w ? 'Un vrai loup t’a eu ! Tu deviens un corbeau' : 'Croqué ! Tu deviens un corbeau', 3.5); paint(); }
       else if (P(m.p)) toast((m.w ? 'La meute a eu ' : 'Loup démasqué : ') + P(m.p).name, 2.6);
       break;
@@ -132,6 +136,10 @@ function toast(t, s, col) {
   n.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('show'), s * 1000);
 }
 
+// Grand message au centre du champ, sans bloquer les touchers.
+let banT = 0;
+function banner(t, sub) { const b = $('#banner'); b.replaceChildren(el('b', t), el('span', sub)); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); clearTimeout(banT); banT = setTimeout(() => b.classList.remove('show'), 2300); }
+
 let resT = 0;
 function endRound(m) {
   reveal = new Map(m.reveal); call = null; you = 0; dyn = {}; danceOn = false; rainEnd = 0; release(); if (m.winner === me) Snd.win(); else Snd.lose();
@@ -142,8 +150,26 @@ function endRound(m) {
   resT = setTimeout(() => { if (round === r && S.phase === 'reveal') board(title, m.gains, w && m.why === 'clover' ? 'Tous les trèfles ont été broutés.' : ''); }, 2800);
   paint();
 }
+// ---------- Chat ----------
+// Les messages portent le pseudo du joueur, jamais la place de son mouton.
+function heard(m) {
+  const p = P(m.p); if (!p || typeof m.x !== 'string') return;
+  const line = () => { const d = el('div', undefined, 'msg' + (LEVELS.smileys.includes(m.x) ? ' emo' : '')), n = el('b', p.name); n.style.color = COLORS[p.color]; if (inGame()) n.style.filter = 'brightness(1.5)'; d.append(n, el('span', m.x)); return d; };
+  const log = $('#log'); log.append(line()); while (log.childElementCount > 6) log.firstChild.remove();
+  if (inGame()) { const f = $('#feed'), d = line(); f.append(d); while (f.childElementCount > 3) f.firstChild.remove(); setTimeout(() => d.remove(), 5000); }
+  if (m.p !== me) Snd.chat();
+}
+function chatOpen(on) { const c = $('#chat'); if (on && !S) return; c.hidden = !on; if (on) release(); else { $('#ctext').blur(); c.classList.remove('up'); } }
+function say(x) { x = x.trim(); if (x) { tx({ t: 'say', x }); Snd.wake(); } chatOpen(false); }
+for (const [id, list] of [['#smileys', LEVELS.smileys], ['#phrases', LEVELS.phrases]]) for (const x of list) { const b = el('button', x); b.type = 'button'; b.onclick = () => say(x); $(id).append(b); }
+$('#talk').onclick = $('#ltalk').onclick = () => { err(''); chatOpen($('#chat').hidden); };
+$('#cclose').onclick = () => chatOpen(false);
+$('#cform').onsubmit = e => { e.preventDefault(); const i = $('#ctext'); say(i.value); i.value = ''; };
+// Clavier du téléphone : le panneau monte en haut de l'écran, il n'est jamais caché dessous.
+$('#ctext').onfocus = () => $('#chat').classList.add('up');
+
 function board(title, gains, note) {
-  const b = $('#result'); b.replaceChildren(el('h2', title));
+  const b = $('#result'); b.replaceChildren(el('h2', title)); if (round) b.append(el('p', round.icon + ' ' + round.name, 'where'));
   const list = el('div', undefined, 'cols' + (S.players.length > 4 ? ' two' : ''));
   for (const p of [...S.players].sort((x, y) => y.score - x.score)) {
     const r = el('div', undefined, 'who'), i = el('i'); i.style.background = COLORS[p.color];
@@ -165,7 +191,7 @@ function paint() {
   Snd.theme(inGame() && round ? round.pack : 'menu');
   const game = !!inGame(), lob = !!S && !game;
   menu.hidden = game; hud.hidden = !game; stage.classList.toggle('play', game);
-  $('#home').hidden = !!S; $('#lobby').hidden = !lob; if (!lob) renaming(false);
+  $('#home').hidden = $('#news').hidden = !!S; $('#lobby').hidden = !lob; if (!lob) renaming(false);
   if (lob) lobby();
   if (game) {
     const w = $('#wolves'); w.replaceChildren();
@@ -200,6 +226,7 @@ function lobby() {
   const link = WEB ? window.SITE_URL + '#' + code : (local ? lan : location.origin) + '/?r=' + code;
   if (WEB) webQR(link);
   else { const q = '/qr.svg?u=' + encodeURIComponent(link); if ($('#qr').getAttribute('src') !== q) $('#qr').src = q; }
+  $('#link').value = link; $('#send').hidden = !navigator.share;
   $('#lcode').textContent = code; $('#url').textContent = window.PAGES ? 'Scanne, ou ouvre ' + window.SITE_URL.replace(/^https?:\/\/|\/$/g, '') + ' et tape le code.' : WEB ? 'Les autres ouvrent cette page et touchent « Rejoindre ».' : 'Scanne, ou ouvre ' + link.replace(/^https?:\/\//, '').replace(/\/\?r=.*/, '');
   $('#plist').replaceChildren(...S.players.map(p => {
     const li = el('li', undefined, p.on ? '' : 'off'), i = el('i'); i.style.background = COLORS[p.color]; li.append(i, el('span', p.name));
@@ -220,7 +247,7 @@ function worlds(host) {
   const box = $('#worlds');
   if (!box.firstChild) for (const p in LEVELS.packs) {
     const d = el('div', undefined, 'pack'), h = el('button', LEVELS.packs[p], 'head'), l = el('div', undefined, 'list'); h.type = 'button'; h.dataset.pack = p;
-    for (const w of LEVELS.list.filter(w => w.p === p)) { const b = el('button', w.n); b.type = 'button'; b.dataset.w = w.k; l.append(b); } d.append(h, l); box.append(d);
+    for (const w of LEVELS.list.filter(w => w.p === p)) { const b = el('button', w.i + ' ' + w.n); b.type = 'button'; b.dataset.w = w.k; l.append(b); } d.append(h, l); box.append(d);
   }
   const on = new Set(S.cfg.maps); $('#wcount').textContent = on.size + ' sur ' + world.size;
   box.querySelectorAll('[data-w]').forEach(b => { b.classList.toggle('on', on.has(b.dataset.w)); b.setAttribute('aria-pressed', on.has(b.dataset.w)); b.disabled = !host; });
@@ -252,6 +279,15 @@ $('#create').onclick = () => enter({ t: 'create' });
 $('#join').onclick = () => { const c = $('#code').value.trim().toUpperCase(); if (c.length !== 4) return err('Le code de la partie fait 4 lettres.'); enter({ t: 'join', code: c }); };
 $('#code').onkeydown = e => { if (e.key === 'Enter') $('#join').click(); };
 $('#start').onclick = () => { Snd.wake(); tx({ t: 'start' }); };
+// Copie du lien, même là où le navigateur refuse le presse-papiers (adresse Wi-Fi en http, page intégrée).
+let copyT = 0;
+$('#link').onfocus = e => e.target.select();
+$('#copy').onclick = async () => {
+  const i = $('#link'), b = $('#copy'); let ok = false; i.focus(); i.setSelectionRange(0, i.value.length);
+  try { await navigator.clipboard.writeText(i.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} }
+  b.textContent = ok ? 'Copié !' : 'Copie-le'; if (ok) i.blur(); clearTimeout(copyT); copyT = setTimeout(() => { b.textContent = 'Copier'; }, 2000);
+};
+$('#send').onclick = () => navigator.share({ title: 'Bêêluff', text: 'Rejoins ma partie de Bêêluff !', url: $('#link').value }).catch(() => {});
 function renaming(open) {
   $('#rename').hidden = !open; $('#edit').hidden = open;
   if (open) { $('#newname').value = mine() ? mine().name : ''; $('#newname').focus(); $('#newname').select(); }
@@ -278,6 +314,8 @@ let SW = 0, SH = 0, dpr = 1, view = { s: 1, x: 0, y: 0 }, bg = null, joyR = 60, 
 const safe = side => parseFloat(getComputedStyle($('#safe'))['padding' + side]) || 0;
 function layout() {
   const w = innerWidth, h = innerHeight, nd = Math.min(2, devicePixelRatio || 1);
+  // Clavier ouvert : la fenêtre rétrécit, mais le champ de jeu ne doit pas bouger.
+  if (SW === w && h < SH && document.activeElement === $('#ctext')) return;
   if (w !== SW || h !== SH || nd !== dpr) {
     SW = w; SH = h; dpr = nd; dirty = true;
     stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
@@ -295,13 +333,16 @@ function layout() {
     view = { s, x: (SW - round.W * s) / 2, y: y0 };
     const room = Math.min(free, 260); joyR = Math.min(72, room / 2 - 16);
     ay = bottom - room / 2 + 4; jx = Math.max(joyR + 14, SW * 0.22); biteD = Math.min(124, room - 34); bx = SW - Math.max(biteD / 2 + 14, SW * 0.19);
-    baaD = Math.min(76, biteD * 0.62); by = ay + (biteD - baaD) / 2; at($('#baa'), (jx + joyR + bx - biteD / 2) / 2, by, baaD);
+    baaD = Math.min(76, biteD * 0.62); by = ay + (biteD - baaD) / 2; const mx = (jx + joyR + bx - biteD / 2) / 2; at($('#baa'), mx, by, baaD);
+    // Bulle du chat : au-dessus de « Bêê », dans la place libre entre le champ et le bouton.
+    const y1 = y0 + (round.H + 22) * s, free2 = by - baaD / 2 - y1; const td = Math.max(36, Math.min(56, free2 - 8)); at($('#talk'), mx, by - baaD / 2 - 5 - td / 2, td); $('#feed').style.top = y1 - 26 + 'px';
   } else {
     // Écran large (ordinateur, tablette) : commandes de chaque côté du champ.
     const s = Math.min(bottom - top - 8, SH) / (round.H + 34), side = (SW - round.W * s) / 2;
     view = { s, x: side, y: top + 2 };
     joyR = Math.max(34, Math.min(76, side / 2 - 12)); jx = side / 2; bx = SW - side / 2; biteD = Math.min(130, joyR * 1.75); baaD = biteD * 0.62;
     ay = bottom - joyR - 26; at($('#baa'), bx, ay - biteD / 2 - baaD / 2 - 14, baaD);
+    at($('#talk'), jx, ay - joyR - 40, 44); $('#feed').style.top = SH - 12 + 'px';
   }
   if (old.s !== view.s || old.x !== view.x || old.y !== view.y) dirty = true;
   joyHome = { x: jx, y: ay };
@@ -337,7 +378,7 @@ function pickAim(my) {
     if (e === my || !e.live || e.st === 3 || e.st === 4) continue;
     const dx = e.x - my.x, dy = e.y - my.y, d = Math.hypot(dx, dy), off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - dir), Math.cos(Math.atan2(dy, dx) - dir)));
     if (d > 118 || (d > 56 && off > 1.15)) continue;
-    const v = d + off * 60 - (e.id === aim ? 22 : 0); if (v < score) { score = v; best = e.id; }
+    const v = d + off * 60 - (e.id === aim ? 45 : 0); if (v < score) { score = v; best = e.id; }
   }
   return best;
 }
@@ -348,12 +389,12 @@ for (const [id, f] of [['#bite', bite], ['#baa', () => tx({ t: 'm' })]]) {
 const DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 function keySteer() { let x = 0, y = 0; for (const k of keys) { x += DIR[k][0]; y += DIR[k][1]; } steer(x || y ? Math.atan2(y, x) : null); }
 addEventListener('keydown', e => {
-  if (!inGame()) return; Snd.wake();
+  if (!inGame() || e.target.tagName === 'INPUT') { if (e.key === 'Escape') chatOpen(false); return; } Snd.wake();
   if (DIR[e.key]) { e.preventDefault(); keys.add(e.key); keySteer(); } else if (!e.repeat && e.key === ' ') { e.preventDefault(); bite(); } else if (!e.repeat && e.key.toLowerCase() === 'b') tx({ t: 'm' });
 });
 addEventListener('keyup', e => { if (keys.delete(e.key)) keySteer(); });
 addEventListener('blur', () => { if (keys.size || joy.id !== null) release(); });
-document.addEventListener('touchmove', e => { if (inGame()) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (inGame() && !e.target.closest('#chat')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => { if (inGame()) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wantIn && !ws) { retry = 0; connect(); } });
@@ -449,6 +490,7 @@ function frame(ts) {
   fx = fx.filter(f => {
     f.t += dt; const k = f.t / f.d; if (k >= 1) return false; g.globalAlpha = 1 - k * k; g.font = '900 24px ui-rounded,system-ui,sans-serif';
     if (f.k === 'baa') Draw.label(g, 'Bêê', f.e.x, f.e.y - 44 - k * 18, '#fff');
+    else if (f.k === 'wool') Draw.tufts(g, f.x, f.y, k);
     else if (f.k === 'word') { g.font = '900 30px ui-rounded,system-ui,sans-serif'; Draw.label(g, f.s, f.x, f.y - k * 26, f.c); }
     else if (f.k === 'caw') { const c = crows.get(f.p); if (c) Draw.label(g, 'Croâ !', c.x + 48, c.y - 6 - k * 12, '#ffd23f'); }
     else for (let i = 0; i < 9; i++) { const a = i * 0.7; Draw.circ(g, f.x + Math.cos(a) * k * 62, f.y + Math.sin(a) * k * 40, 13 * (1 - k), '#fffaf0'); }
@@ -472,11 +514,39 @@ function fog(dt, my) {
 }
 
 // ---------- Démarrage ----------
+// Dernière mise à jour visible, les précédentes repliées.
+(window.NEWS || []).forEach((n, i) => {
+  const box = el(i ? 'details' : 'div'), ul = el('ul');
+  if (i) box.append(el('summary', n.title)); else { const h = el('p', undefined, 'when'); h.append(el('b', n.title), el('small', n.date)); box.append(h); }
+  for (const [t, d] of n.items) { const li = el('li'); li.append(el('b', t), ' : ' + d); ul.append(li); }
+  box.append(ul); $('#news').append(box);
+});
 try { $('#name').value = localStorage.getItem('beeluff-name') || ''; } catch {}
 const urlCode = ((WEB ? location.hash.slice(1) : new URLSearchParams(location.search).get('r')) || '').toUpperCase().slice(0, 4);
 if (urlCode) { $('#code').value = urlCode; $('#create').hidden = !WEB; }
 $('#name').addEventListener('input', e => { try { localStorage.setItem('beeluff-name', e.target.value.trim()); } catch {} });
 if (WEB) watchGames(openGames);
 try { const s = JSON.parse(store('beeluff')); if (s && s.token && (!urlCode || s.code === urlCode)) connect(s); } catch {}
+// Tuto des nouveautés : une seule fois par mise à jour sur ce téléphone. Jamais devant quelqu'un qui rejoint une partie.
+const tour = (window.NEWS || [])[0] || {};
+function tourClose() { $('#tour').hidden = true; }
+function tourOpen() {
+  if (!tour.slides || S || ws || urlCode) return;
+  try { if (localStorage.getItem('beeluff-news') === tour.id) return; localStorage.setItem('beeluff-news', tour.id); } catch { if (store('beeluff-news') === tour.id) return; store('beeluff-news', tour.id); }
+  const box = $('#slides'), dots = $('#dots'), next = $('#tnext'), n = tour.slides.length; let at = 0;
+  for (const [i, t, d] of tour.slides) { const s = el('div'); s.append(el('i', i), el('h2', t), el('p', d)); box.append(s); dots.append(el('i')); }
+  const mark = () => { at = Math.max(0, Math.min(n - 1, Math.round(box.scrollLeft / (box.clientWidth || 1)))); [...dots.children].forEach((x, i) => x.classList.toggle('on', i === at)); next.textContent = at === n - 1 ? 'C’est parti !' : 'Suivant'; };
+  box.onscroll = mark; next.onclick = () => { Snd.tap(); if (at >= n - 1) return tourClose(); box.scrollTo({ left: (at + 1) * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+  $('#tclose').onclick = tourClose; addEventListener('keydown', e => { if (e.key === 'Escape') tourClose(); }); $('#tour').hidden = false; mark();
+}
+// Lien d'invitation : pseudo déjà connu, on entre directement ; sinon il ne reste que le pseudo à écrire.
+function invited(c) {
+  if (S || ws || !/^[A-Z]{4}$/.test(c)) return; tourClose(); $('#code').value = c;
+  if ($('#name').value.trim()) enter({ t: 'join', code: c }); else { err('Écris ton pseudo, puis touche « Rejoindre ».'); $('#name').focus(); }
+}
+$('#name').onkeydown = e => { if (e.key === 'Enter' && $('#code').value.trim().length === 4) $('#join').click(); };
+if (urlCode) invited(urlCode);
+tourOpen();
+if (WEB) addEventListener('hashchange', () => invited(location.hash.slice(1).toUpperCase()));
 paint(); requestAnimationFrame(frame);
 window.READY = true;

@@ -74,6 +74,14 @@ for (const map of ['trefles', 'enclos', 'brouillard', 'sieste', 'meute']) {
   r.bite(ps[0], v.id); run(r, 0.6); assert(v.dead > 0, 'mouton mort'); assert.equal(ps[0].gain, 0); assert(ps[1].alive && r.phase === 'play' && n > 3);
   run(r, 4.2); assert(!r.ents.includes(v), 'mouton retiré du troupeau'); console.log('ok mouton croqué');
 }
+{ // Noms des mondes : courts, tous différents, chacun avec son symbole
+  const L = Object.values(MAPS); assert.equal(new Set(L.map(m => m.name)).size, 35); assert.equal(new Set(L.map(m => m.icon)).size, 35); for (const m of L) assert(m.name.length <= 16 && m.icon, m.name); console.log('ok noms des mondes');
+}
+{ // Chat : nettoyé, limité, et sans texte libre pour un joueur éliminé pendant la manche
+  const { r, ps } = room('trefles', 3, 0), got = p => p.ws.log.filter(m => m.t === 'chat').map(m => m.x); r.chat(ps[0], '  Salut\n\u200b les   loups ' + 'x'.repeat(90)); assert.equal(Array.from(got(ps[1])[0]).length, 60); assert(got(ps[1])[0].startsWith('Salut les loups'));
+  r.chat(ps[0], '   '); for (let i = 0; i < 9; i++) r.chat(ps[0], 'spam ' + i); assert.equal(got(ps[1]).length, 3, 'limite de débit');
+  run(r, 5.1); ps[1].alive = false; r.chat(ps[1], 'Le loup est en haut à gauche'); assert.equal(got(ps[2]).length, 3); r.chat(ps[1], '😂'); r.chat(ps[1], 'Miam !'); assert.deepEqual(got(ps[2]).slice(3), ['😂', 'Miam !']); console.log('ok chat');
+}
 { // Échange de moutons : chacun garde son rôle, sur un autre mouton
   const { r, ps } = room('mirage', 2, 0); run(r, 5.1); const old = ps[0].ent; r.swapT = 0; run(r, 0.1); assert(ps[0].alive && ps[0].ent !== old && ps[0].ent.p === ps[0] && !old.p);
   assert(ps[0].ws.log.some(m => m.k === 'swap' && m.id === ps[0].ent.id)); console.log('ok échange');

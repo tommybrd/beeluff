@@ -75,6 +75,32 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid var(--line);border-
 #wait:empty{display:none}
 #err{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;text-align:center}
 #err:empty{display:none}#again{min-height:44px;margin:8px 0 0;padding:0 18px;border-radius:12px;background:var(--sun);color:var(--ink);font-weight:800}
+#invite{margin-top:14px}#link{min-width:0;flex:1;font-size:16px;font-weight:600;text-overflow:ellipsis}#copy{width:auto;min-width:104px;flex:none;min-height:50px}#send{margin-top:4px}
+#talk{display:grid;place-items:center;padding:0;background:#fffaf0;color:#fffaf0;border:3px solid var(--ink)}#talk svg path{stroke:var(--ink);stroke-width:1.6}
+#feed{position:absolute;left:10px;right:10px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;transform:translateY(-100%)}
+.msg{max-width:100%;padding:5px 11px;border-radius:13px;background:rgba(43,27,61,.86);color:#fff;font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;animation:msg .18s ease-out}.msg b{margin-right:6px}.msg.emo span{font-size:25px;line-height:1.1;vertical-align:-3px}
+@keyframes msg{from{opacity:0;transform:translateY(8px)}}
+#lchat{margin-top:14px}#log{display:flex;flex-direction:column;align-items:flex-start;gap:5px}#log .msg{background:#f3eef7;color:var(--ink)}#ltalk{margin-top:10px}
+#chat{position:fixed;z-index:8;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);transform:translateX(-50%);width:calc(100% - 16px);max-width:440px;max-height:calc(100% - 16px);overflow-y:auto;padding:10px 12px 12px;border-radius:20px;background:#fff;box-shadow:0 0 0 3px var(--ink),0 10px 30px rgba(43,27,61,.35)}
+#chat.up{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px)}
+#chat .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:17px}#chat .mini{height:36px}
+#smileys{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#smileys button{height:44px;border-radius:12px;background:#f3eef7;font-size:25px;line-height:1}
+#phrases{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}#phrases button{min-height:40px;padding:0 12px;border-radius:12px;background:#fff6cf;border:2px solid var(--ink);font-size:14px;font-weight:700}
+#chat.up #phrases{display:none}#ctext{min-width:0;flex:1}#cform .big{width:auto;flex:none;min-height:50px}
+#tour{position:fixed;z-index:10;inset:0;display:flex;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:rgba(43,27,61,.6)}
+#tour .card{margin:auto;width:100%;max-width:400px;max-height:100%;display:flex;flex-direction:column;padding:14px 16px 16px;border-radius:24px;background:#fff;box-shadow:0 0 0 3px var(--ink)}
+#tour .head{display:flex;align-items:center;justify-content:space-between;font-size:18px}#tclose{width:44px;height:44px;margin:-4px -6px 0 0;border-radius:50%;background:#f3eef7;font-size:28px;line-height:1;font-weight:700}
+#slides{display:flex;min-height:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:0}#slides::-webkit-scrollbar{display:none}
+#slides>div{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;padding:6px 6px 0;text-align:center}
+#slides i{display:grid;place-items:center;height:min(132px,24vh);border-radius:18px;background:#8fcf5b;font-style:normal;font-size:min(60px,13vh);line-height:1}
+#slides h2{margin:14px 0 6px;font-size:23px;line-height:1.15}#slides p{margin:0;font-size:16px;line-height:1.4}
+#dots{display:flex;justify-content:center;gap:7px;margin:14px 0 12px}#dots i{width:9px;height:9px;border-radius:9px;background:var(--line);transition:width .2s}#dots .on{width:24px;background:var(--red)}
+#tnext{flex:none}
+#news{margin-top:18px}
+#news h2{margin:0 0 8px;font-size:20px}
+#news .when{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin:0;font-size:16px}#news small{color:var(--ink2);font-size:14px}
+#news ul{margin:8px 0 0;padding:0 0 0 18px;font-size:15px;line-height:1.4}#news li{margin:0 0 6px}#news li::marker{color:var(--red)}
+#news details{margin-top:8px;border-top:2px solid var(--line)}#news summary{min-height:44px;line-height:44px;font-weight:700;font-size:15px;color:var(--ink2);cursor:pointer}#news details ul{margin-top:0}
 #net{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;background:var(--ink);color:#fff;font-weight:700;padding:14px 20px;border-radius:16px;text-align:center}
 
 #open .game{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;width:100%;text-align:left;margin-bottom:12px;padding:10px 12px 10px 16px;border-radius:14px;background:var(--sun);font-weight:800;font-size:17px;box-shadow:0 4px 0 #d9a800}
@@ -114,6 +140,11 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid var(--line);border-
 .who span{flex:1;white-space:nowrap}.who em{font-style:normal;color:#2f8f4e}.who b{min-width:24px;text-align:right;font-variant-numeric:tabular-nums}
 #result .big{min-height:44px;margin-top:10px;font-size:16px}
 #result p{margin:8px 0 0;text-align:center;color:var(--ink2);font-size:14px}
+#banner{position:absolute;left:50%;top:36%;width:94%;text-align:center;transform:translate(-50%,-50%) scale(.4);opacity:0;visibility:hidden;color:var(--sun);pointer-events:none}
+#banner b{display:block;font-size:clamp(30px,10vmin,56px);line-height:1.05;font-weight:900;letter-spacing:-.02em;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill}
+#banner span{display:inline-block;margin-top:8px;padding:5px 14px;border-radius:99px;background:var(--ink);color:#fff;font-weight:800;font-size:16px}
+#banner.show{visibility:visible;opacity:1;transform:translate(-50%,-50%) rotate(-3deg);transition:transform .28s cubic-bezier(.2,1.7,.4,1),opacity .12s}
+#result .where{margin:-4px 0 8px;font-weight:700;font-size:16px;color:var(--ink)}
 /* Vertical */
 .port #wolves{gap:3px;top:calc(var(--st) + 7px);left:8px}.port #wolves b{width:26px;height:26px;font-size:13px}
 .port #tools{right:8px;gap:4px}.port .mini{padding:0 9px}
@@ -125,7 +156,7 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid var(--line);border-
 .port #card.top{bottom:auto;top:calc(var(--st) + 44px)}
 .port #result{width:calc(100% - 32px);max-width:420px;min-width:0;top:42%}
 .port #result .cols.two{columns:1}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}#bite.lock{animation:none}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}#bite.lock,.msg{animation:none}}
 
 </style>
 </head>
@@ -144,8 +175,11 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid var(--line);border-
     <div id="toast" role="status"></div>
     <div id="joy"><i></i></div>
     <button id="baa" class="act">Bêê</button>
+    <button id="talk" class="act" aria-label="Ouvrir le chat"><svg viewBox="0 0 24 24" width="55%" height="55%" aria-hidden="true"><path fill="currentColor" d="M4 3h16a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 5v-5H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><g fill="#2b1b3d"><circle cx="7.5" cy="10" r="1.5"/><circle cx="12" cy="10" r="1.5"/><circle cx="16.500" cy="10" r="1.500"/></g></svg></button>
+    <div id="feed" aria-live="polite"></div>
     <button id="bite" class="act">Croquer</button>
     <div id="card"><h2></h2><p></p><b></b></div>
+    <div id="banner" role="status"></div>
     <div id="result"></div>
   </div>
 </div>
@@ -167,6 +201,11 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid var(--line);border-
       <img id="qr" alt="QR code pour rejoindre la partie">
       <div><span>Code</span><strong id="lcode"></strong><small id="url"></small></div>
     </div>
+    <div id="invite">
+      <label for="link">Lien d’invitation</label>
+      <div class="row"><input id="link" readonly><button id="copy" class="big" type="button">Copier</button></div>
+      <button id="send" class="link" type="button" hidden>Envoyer le lien…</button>
+    </div>
     <ul id="plist"></ul>
     <button id="edit" class="link">Changer mon pseudo</button>
     <form id="rename" hidden>
@@ -185,10 +224,26 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid var(--line);border-
     </div>
     <button id="start" class="big">Lancer la partie</button>
     <p id="wait"></p>
+    <div id="lchat"><div id="log" aria-live="polite"></div><button id="ltalk" class="big alt" type="button">Écrire dans le chat</button></div>
     <button id="leave" class="link">Quitter la salle</button>
   </section>
   <p id="err" role="alert"></p>
+  <section id="news" aria-labelledby="newst"><h2 id="newst">Nouveautés</h2></section>
 </main>
+<div id="chat" role="dialog" aria-label="Chat" hidden>
+  <div class="head"><b>Chat</b><button id="cclose" type="button" class="mini">Fermer</button></div>
+  <div id="smileys"></div>
+  <div id="phrases"></div>
+  <form id="cform" class="row"><input id="ctext" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Ton message" aria-label="Ton message"><button class="big">Envoyer</button></form>
+</div>
+<div id="tour" role="dialog" aria-modal="true" aria-label="Nouveautés" hidden>
+  <div class="card">
+    <div class="head"><b>Quoi de neuf ?</b><button id="tclose" type="button" aria-label="Fermer">×</button></div>
+    <div id="slides" tabindex="0"></div>
+    <div id="dots" aria-hidden="true"></div>
+    <button id="tnext" class="big" type="button">Suivant</button>
+  </div>
+</div>
 <div id="net" hidden>Connexion perdue, on te reconnecte…</div>
 <script>
 // Si un fichier manque ou plante au démarrage, on le dit au lieu de laisser des boutons morts.
@@ -203,7 +258,7 @@ window.PAGES = true;
 window.SITE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
 </script>
 <script>/* levels.js */
-window.LEVELS = {"packs":{"pre":"La campagne","foret":"La forêt","nuit":"La nuit","hiver":"L’hiver","sec":"Le désert","mer":"La mer","fete":"La fête"},"list":[{"k":"trefles","n":"Le pré aux trèfles","p":"pre"},{"k":"enclos","n":"Les trois enclos","p":"pre"},{"k":"sieste","n":"Le sifflet de la sieste","p":"pre"},{"k":"riviere","n":"La rivière","p":"pre"},{"k":"moulin","n":"Le vent du moulin","p":"pre"},{"k":"orage","n":"L’orage d’été","p":"pre"},{"k":"chien","n":"Le chien de berger","p":"pre"},{"k":"foin","n":"Le champ de foin","p":"pre"},{"k":"tournesols","n":"Le trèfle d’or","p":"pre"},{"k":"verger","n":"Le verger en automne","p":"foret"},{"k":"champignons","n":"Les terriers magiques","p":"foret"},{"k":"foret","n":"La forêt profonde","p":"foret"},{"k":"marais","n":"Le marais collant","p":"foret"},{"k":"brouillard","n":"La nuit de brouillard","p":"nuit"},{"k":"meute","n":"La meute affamée","p":"nuit"},{"k":"lucioles","n":"Le bois aux lucioles","p":"nuit"},{"k":"pleinelune","n":"La pleine lune","p":"nuit"},{"k":"crocs","n":"La nuit des crocs","p":"nuit"},{"k":"etang","n":"L’étang gelé","p":"hiver"},{"k":"neige","n":"La bataille de neige","p":"hiver"},{"k":"blizzard","n":"Le col du blizzard","p":"hiver"},{"k":"chalets","n":"La cabane au chaud","p":"hiver"},{"k":"mirage","n":"Le mirage","p":"sec"},{"k":"canyon","n":"Le canyon","p":"sec"},{"k":"oasis","n":"L’oasis","p":"sec"},{"k":"sables","n":"Les sables mouvants","p":"sec"},{"k":"galop","n":"Le grand galop","p":"sec"},{"k":"maree","n":"La marée montante","p":"mer"},{"k":"phare","n":"Le phare","p":"mer"},{"k":"bateau","n":"Le pont du bateau","p":"mer"},{"k":"cocotiers","n":"L’île aux cocotiers","p":"mer"},{"k":"ronde","n":"La grande ronde","p":"fete"},{"k":"piste","n":"La piste de danse","p":"fete"},{"k":"carnaval","n":"Le carnaval","p":"fete"},{"k":"cirque","n":"Sous le chapiteau","p":"fete"}]};
+window.LEVELS = {"smileys":["😂","😱","😡","😎","🤫","👀","🐑","🐺","🦴","👏"],"phrases":["Et voilà, croqué !","Je t’ai vu !","C’est pas moi !","Bêêê…","Bien joué !","Oups…","Miam !","Tous à l’enclos !","Encore une !","On y va ?"],"packs":{"pre":"La campagne","foret":"La forêt","nuit":"La nuit","hiver":"L’hiver","sec":"Le désert","mer":"La mer","fete":"La fête"},"list":[{"k":"trefles","n":"Les Trèfles","i":"🍀","p":"pre"},{"k":"enclos","n":"Les Trois Enclos","i":"🎯","p":"pre"},{"k":"sieste","n":"La Sieste","i":"😴","p":"pre"},{"k":"riviere","n":"La Rivière","i":"🌊","p":"pre"},{"k":"moulin","n":"Le Moulin","i":"🌬️","p":"pre"},{"k":"orage","n":"L’Orage","i":"⛈️","p":"pre"},{"k":"chien","n":"Le Chien","i":"🐕","p":"pre"},{"k":"foin","n":"Le Foin","i":"🌾","p":"pre"},{"k":"tournesols","n":"Le Trèfle d’or","i":"🌟","p":"pre"},{"k":"verger","n":"Les Pommes","i":"🍎","p":"foret"},{"k":"champignons","n":"Les Terriers","i":"🍄","p":"foret"},{"k":"foret","n":"La Forêt","i":"🌲","p":"foret"},{"k":"marais","n":"Le Marais","i":"🐸","p":"foret"},{"k":"brouillard","n":"Le Brouillard","i":"🌫️","p":"nuit"},{"k":"meute","n":"La Meute","i":"🐺","p":"nuit"},{"k":"lucioles","n":"Les Lucioles","i":"✨","p":"nuit"},{"k":"pleinelune","n":"La Pleine Lune","i":"🌕","p":"nuit"},{"k":"crocs","n":"Les Crocs","i":"🦷","p":"nuit"},{"k":"etang","n":"La Patinoire","i":"⛸️","p":"hiver"},{"k":"neige","n":"Boules de neige","i":"⛄","p":"hiver"},{"k":"blizzard","n":"Le Blizzard","i":"❄️","p":"hiver"},{"k":"chalets","n":"Les Abris","i":"🛖","p":"hiver"},{"k":"mirage","n":"Le Mirage","i":"🪞","p":"sec"},{"k":"canyon","n":"Le Canyon","i":"🪨","p":"sec"},{"k":"oasis","n":"L’Oasis","i":"🏝️","p":"sec"},{"k":"sables","n":"Sables mouvants","i":"🌀","p":"sec"},{"k":"galop","n":"Le Galop","i":"🏇","p":"sec"},{"k":"maree","n":"La Marée","i":"🏖️","p":"mer"},{"k":"phare","n":"Le Phare","i":"💡","p":"mer"},{"k":"bateau","n":"Le Bateau","i":"⛵","p":"mer"},{"k":"cocotiers","n":"Noix de coco","i":"🥥","p":"mer"},{"k":"ronde","n":"La Ronde","i":"💃","p":"fete"},{"k":"piste","n":"Le Disco","i":"🪩","p":"fete"},{"k":"carnaval","n":"Le Carnaval","i":"🎭","p":"fete"},{"k":"cirque","n":"Le Cirque","i":"🎪","p":"fete"}]};
 
 </script>
 <script>/* PeerJS 1.5.5, licence MIT, https://peerjs.com */
@@ -2546,163 +2601,166 @@ const C = {
 const MAPS = {
   // ---------- La campagne ----------
   trefles: {
-    pack: 'pre', name: 'Le pré aux trèfles', look: C.vert, rule: 'Arrête-toi pour brouter les 6 carrés de trèfles sans te faire repérer, ou croque tous les autres loups.',
+    pack: 'pre', icon: '🍀', name: 'Les Trèfles', look: C.vert, rule: 'Arrête-toi pour brouter les 6 carrés de trèfles sans te faire repérer, ou croque tous les autres loups.',
     obstacles: put('tree', [410, 660]), patches: dots(SIX),
   },
   enclos: {
-    pack: 'pre', name: 'Les trois enclos', look: C.ocre, rule: 'Quand la bergère appelle un enclos, rejoins-le avant la fin du temps. Les loups en retard sont trahis.',
+    pack: 'pre', icon: '🎯', name: 'Les Trois Enclos', look: C.ocre, rule: 'Quand la bergère appelle un enclos, rejoins-le avant la fin du temps. Les loups en retard sont trahis.',
     obstacles: put('hay', [640, 930]),
     zones: [{ x: 215, y: 320, r: 130, c: 0, n: 'rouge' }, { x: 600, y: 580, r: 130, c: 1, n: 'bleu' }, { x: 215, y: 850, r: 130, c: 2, n: 'jaune' }],
   },
   sieste: {
-    pack: 'pre', name: 'Le sifflet de la sieste', look: C.rose, rule: 'Au coup de sifflet, lâche le joystick : tout loup qui bouge encore est trahi.',
+    pack: 'pre', icon: '😴', name: 'La Sieste', look: C.rose, rule: 'Au coup de sifflet, lâche le joystick : tout loup qui bouge encore est trahi.',
     obstacles: [...put('tree', [260, 500, 44]), ...put('hay', [580, 800])], nap: true,
   },
   riviere: {
-    pack: 'pre', name: 'La rivière', look: ['#a3d468', '#8fc255', '#b8e27f', '#fffaf0'], deco: 'flower', rule: 'Le courant emporte ceux qui traversent. Six carrés de trèfles t’attendent des deux côtés de l’eau.',
+    pack: 'pre', icon: '🌊', name: 'La Rivière', look: ['#a3d468', '#8fc255', '#b8e27f', '#fffaf0'], deco: 'flower', rule: 'Le courant emporte ceux qui traversent. Six carrés de trèfles t’attendent des deux côtés de l’eau.',
     obstacles: put('rock', [250, 590, 34], [590, 640, 34]), flow: { y0: 520, y1: 710, v: 62 }, patches: dots([[150, 230], [650, 250], [410, 380], [170, 850], [660, 830], [410, 960]]),
   },
   moulin: {
-    pack: 'pre', name: 'Le vent du moulin', look: ['#c8d85a', '#b5c647', '#d8e674', '#fffaf0'], deco: 'flower', air: 'petal', rule: 'Les rafales poussent tout le troupeau. Laisse-toi porter : lutter contre le vent, c’est suspect.',
+    pack: 'pre', icon: '🌬️', name: 'Le Moulin', look: ['#c8d85a', '#b5c647', '#d8e674', '#fffaf0'], deco: 'flower', air: 'petal', rule: 'Les rafales poussent tout le troupeau. Laisse-toi porter : lutter contre le vent, c’est suspect.',
     obstacles: put('hay', [230, 420], [590, 640], [250, 880]), wind: { calm: [4, 7], len: 2.6, str: 120 },
   },
   orage: {
-    pack: 'pre', name: 'L’orage d’été', look: ['#6fae7a', '#5f9d6b', '#82bf8c', '#e8efe4'], rule: 'Quand l’orage gronde, cours sous un parasol. Les loups restés sous la pluie sont trahis.',
+    pack: 'pre', icon: '⛈️', name: 'L’Orage', look: ['#6fae7a', '#5f9d6b', '#82bf8c', '#e8efe4'], rule: 'Quand l’orage gronde, cours sous un parasol. Les loups restés sous la pluie sont trahis.',
     obstacles: put('tree', [410, 610]), shelter: true, zones: [{ x: 190, y: 310, r: 125, c: 0 }, { x: 640, y: 400, r: 125, c: 2 }, { x: 200, y: 820, r: 125, c: 2 }, { x: 620, y: 890, r: 125, c: 0 }],
   },
   chien: {
-    pack: 'pre', name: 'Le chien de berger', look: ['#b9d06a', '#a6be57', '#cadf82', '#8a5a3a'], rule: 'Le chien flaire les loups : s’il aboie, un loup est tout près de lui. Garde tes distances, sans courir.',
+    pack: 'pre', icon: '🐕', name: 'Le Chien', look: ['#b9d06a', '#a6be57', '#cadf82', '#8a5a3a'], rule: 'Le chien flaire les loups : s’il aboie, un loup est tout près de lui. Garde tes distances, sans courir.',
     obstacles: put('hay', [200, 330], [620, 520], [260, 820]), dog: true,
   },
   foin: {
-    pack: 'pre', name: 'Le champ de foin', look: ['#e9cf72', '#dabd58', '#f3de90', '#8a5a3a'], rule: 'Des bottes de foin partout : parfait pour une embuscade, terrible pour surveiller ses arrières.',
+    pack: 'pre', icon: '🌾', name: 'Le Foin', look: ['#e9cf72', '#dabd58', '#f3de90', '#8a5a3a'], rule: 'Des bottes de foin partout : parfait pour une embuscade, terrible pour surveiller ses arrières.',
     obstacles: put('hay', [150, 290], [410, 290], [670, 290], [280, 480], [540, 480], [150, 670], [410, 670], [670, 670], [280, 860], [540, 860]),
   },
   tournesols: {
-    pack: 'pre', name: 'Le trèfle d’or', look: ['#9bd06a', '#88be56', '#b0de82', '#ffd97a'], deco: 'flower', rule: 'Un trèfle d’or pousse de temps en temps. Broute-le le premier pour gagner 1 point, si tu l’oses.',
+    pack: 'pre', icon: '🌟', name: 'Le Trèfle d’or', look: ['#9bd06a', '#88be56', '#b0de82', '#ffd97a'], deco: 'flower', rule: 'Un trèfle d’or pousse de temps en temps. Broute-le le premier pour gagner 1 point, si tu l’oses.',
     obstacles: put('tree', [230, 640], [600, 420]), gold: true,
   },
   // ---------- La forêt ----------
   verger: {
-    pack: 'foret', name: 'Le verger en automne', look: ['#d9a05a', '#c98d47', '#e6b473', '#5b3a2a'], deco: 'leaf', air: 'leaf', rule: 'Les pommes tombent ! Évite les ombres au sol : une pomme sur la tête et tu restes assommé.',
+    pack: 'foret', icon: '🍎', name: 'Les Pommes', look: ['#d9a05a', '#c98d47', '#e6b473', '#5b3a2a'], deco: 'leaf', air: 'leaf', rule: 'Les pommes tombent ! Évite les ombres au sol : une pomme sur la tête et tu restes assommé.',
     obstacles: put('tree', [200, 330], [620, 330], [410, 580], [200, 830], [620, 830]), fall: { every: 1.5, n: 2, k: 'apple' },
   },
   champignons: {
-    pack: 'foret', name: 'Les terriers magiques', look: ['#5fa08a', '#4f8f79', '#73b39d', '#f0e2c8'], deco: 'flower', rule: 'Entre dans un terrier et ressors par celui de la même couleur. Les moutons les empruntent aussi.',
+    pack: 'foret', icon: '🍄', name: 'Les Terriers', look: ['#5fa08a', '#4f8f79', '#73b39d', '#f0e2c8'], deco: 'flower', rule: 'Entre dans un terrier et ressors par celui de la même couleur. Les moutons les empruntent aussi.',
     obstacles: put('shroom', [410, 420], [250, 660], [590, 800]), portals: [[[140, 230], [680, 930]], [[680, 250], [140, 900]], [[410, 620], [410, 960]]],
   },
   foret: {
-    pack: 'foret', name: 'La forêt profonde', look: ['#4f9a5a', '#418a4c', '#63ab6d', '#8a5a3a'], deco: 'leaf', rule: 'Les arbres cachent tout le monde. Broute les 6 carrés de trèfles entre les troncs, ou chasse.',
+    pack: 'foret', icon: '🌲', name: 'La Forêt', look: ['#4f9a5a', '#418a4c', '#63ab6d', '#8a5a3a'], deco: 'leaf', rule: 'Les arbres cachent tout le monde. Broute les 6 carrés de trèfles entre les troncs, ou chasse.',
     obstacles: put('pine', [270, 270], [540, 300], [150, 480], [680, 480], [290, 610], [540, 640], [140, 880], [690, 880], [290, 850], [540, 860]),
     patches: dots([[120, 250], [690, 260], [410, 470], [410, 760], [160, 1000], [660, 1000]]),
   },
   marais: {
-    pack: 'foret', name: 'Le marais collant', look: ['#7f9a58', '#6e8947', '#92ad6b', '#5b4a3a'], air: 'bubble', rule: 'La boue ralentit tout le monde. Un loup embourbé est une proie facile.',
+    pack: 'foret', icon: '🐸', name: 'Le Marais', look: ['#7f9a58', '#6e8947', '#92ad6b', '#5b4a3a'], air: 'bubble', rule: 'La boue ralentit tout le monde. Un loup embourbé est une proie facile.',
     obstacles: put('tree', [410, 330], [400, 830]), mud: [{ x: 200, y: 420, r: 130 }, { x: 610, y: 600, r: 150 }, { x: 220, y: 780, r: 130 }, { x: 630, y: 940, r: 100 }], gold: true,
   },
   // ---------- La nuit ----------
   brouillard: {
-    pack: 'nuit', name: 'La nuit de brouillard', look: C.brume, dark: 1, rule: 'Tu ne vois que ce qui t’entoure. Les éclairs montrent tout le champ pendant un instant.',
+    pack: 'nuit', icon: '🌫️', name: 'Le Brouillard', look: C.brume, dark: 1, rule: 'Tu ne vois que ce qui t’entoure. Les éclairs montrent tout le champ pendant un instant.',
     obstacles: put('tree', [250, 420, 44], [580, 780, 44]), sight: 240,
   },
   meute: {
-    pack: 'nuit', name: 'La meute affamée', look: C.violet, rule: 'De vrais loups attaquent ! Sors de la bande rouge avant la charge, ou abrite-toi derrière un arbre ou du foin.',
+    pack: 'nuit', icon: '🐺', name: 'La Meute', look: C.violet, rule: 'De vrais loups attaquent ! Sors de la bande rouge avant la charge, ou abrite-toi derrière un arbre ou du foin.',
     obstacles: [...put('tree', [590, 400], [590, 800]), ...put('hay', [220, 560])], beasts: true,
   },
   lucioles: {
-    pack: 'nuit', name: 'Le bois aux lucioles', look: ['#2f5a5e', '#274d52', '#3a6b6e', '#7fa39a'], dark: 1, air: 'fly', rule: 'On ne voit que sous les nuées de lucioles et juste autour de soi. Guette la lumière, reste dans l’ombre.',
+    pack: 'nuit', icon: '✨', name: 'Les Lucioles', look: ['#2f5a5e', '#274d52', '#3a6b6e', '#7fa39a'], dark: 1, air: 'fly', rule: 'On ne voit que sous les nuées de lucioles et juste autour de soi. Guette la lumière, reste dans l’ombre.',
     obstacles: put('pine', [410, 520], [150, 640], [680, 700]), sight: 150, night: 1, lights: [{ x: 200, y: 330, r: 135 }, { x: 610, y: 440, r: 135 }, { x: 260, y: 850, r: 135 }, { x: 640, y: 930, r: 115 }],
   },
   pleinelune: {
-    pack: 'nuit', name: 'La pleine lune', look: ['#4b4a86', '#403f77', '#5a5998', '#a9a7d6'], dark: 1, rule: 'La meute rôde dans le noir. Tu entends hurler avant de voir : reste près des lanternes.',
+    pack: 'nuit', icon: '🌕', name: 'La Pleine Lune', look: ['#4b4a86', '#403f77', '#5a5998', '#a9a7d6'], dark: 1, rule: 'La meute rôde dans le noir. Tu entends hurler avant de voir : reste près des lanternes.',
     obstacles: put('rock', [410, 560, 60]), sight: 215, night: 1, beasts: true, lights: [{ x: 190, y: 270, r: 130 }, { x: 640, y: 330, r: 130 }, { x: 180, y: 860, r: 130 }, { x: 640, y: 880, r: 130 }],
   },
   crocs: {
-    pack: 'nuit', name: 'La nuit des crocs', look: ['#8a4f7a', '#7a426b', '#9c618c', '#f0cfe2'], rule: 'Ici, on peut croquer presque sans attendre. Personne n’est en sécurité bien longtemps.',
+    pack: 'nuit', icon: '🦷', name: 'Les Crocs', look: ['#8a4f7a', '#7a426b', '#9c618c', '#f0cfe2'], rule: 'Ici, on peut croquer presque sans attendre. Personne n’est en sécurité bien longtemps.',
     obstacles: put('rock', [220, 430], [600, 720]), cd: 0.95,
   },
   // ---------- L'hiver ----------
   etang: {
-    pack: 'hiver', name: 'L’étang gelé', look: ['#a9d8ee', '#97cae3', '#c3e6f6', '#7a5a4a'], deco: 'ice', air: 'snow', rule: 'Ça glisse ! Personne ne s’arrête net. Anticipe avant de mordre.',
+    pack: 'hiver', icon: '⛸️', name: 'La Patinoire', look: ['#a9d8ee', '#97cae3', '#c3e6f6', '#7a5a4a'], deco: 'ice', air: 'snow', rule: 'Ça glisse ! Personne ne s’arrête net. Anticipe avant de mordre.',
     obstacles: put('rock', [410, 560]), ice: true,
   },
   neige: {
-    pack: 'hiver', name: 'La bataille de neige', look: ['#dfeaf6', '#cddcec', '#eff6fc', '#8a5a3a'], deco: 'snow', air: 'snow', rule: 'Des boules de neige pleuvent sur le troupeau. Sors des ombres, ou tu finis les pattes en l’air.',
+    pack: 'hiver', icon: '⛄', name: 'Boules de neige', look: ['#dfeaf6', '#cddcec', '#eff6fc', '#8a5a3a'], deco: 'snow', air: 'snow', rule: 'Des boules de neige pleuvent sur le troupeau. Sors des ombres, ou tu finis les pattes en l’air.',
     obstacles: put('pine', [200, 400], [620, 560], [260, 840]), fall: { every: 1.3, n: 2, k: 'snow' },
   },
   blizzard: {
-    pack: 'hiver', name: 'Le col du blizzard', look: ['#b7c9de', '#a5b9d0', '#cbdaea', '#6a5a7c'], deco: 'snow', air: 'blizzard', rule: 'On n’y voit rien et le vent te déporte. Les éclaircies ne durent qu’un instant.',
+    pack: 'hiver', icon: '❄️', name: 'Le Blizzard', look: ['#b7c9de', '#a5b9d0', '#cbdaea', '#6a5a7c'], deco: 'snow', air: 'blizzard', rule: 'On n’y voit rien et le vent te déporte. Les éclaircies ne durent qu’un instant.',
     obstacles: put('pine', [260, 360], [580, 700]), sight: 260, wind: { calm: [4, 7], len: 2.4, str: 105 },
   },
   chalets: {
-    pack: 'hiver', name: 'La cabane au chaud', look: ['#cfdff0', '#bccfe3', '#e2edf8', '#b5523f'], deco: 'snow', air: 'snow', rule: 'Quand la tempête arrive, file sous un abri. La neige profonde te ralentit : pars à temps !',
+    pack: 'hiver', icon: '🛖', name: 'Les Abris', look: ['#cfdff0', '#bccfe3', '#e2edf8', '#b5523f'], deco: 'snow', air: 'snow', rule: 'Quand la tempête arrive, file sous un abri. La neige profonde te ralentit : pars à temps !',
     obstacles: put('pine', [410, 300], [420, 860]), shelter: true, mud: [{ x: 410, y: 590, r: 130, k: 'snow' }], zones: [{ x: 180, y: 480, r: 128, c: 0 }, { x: 650, y: 480, r: 128, c: 0 }, { x: 640, y: 900, r: 120, c: 1 }, { x: 180, y: 900, r: 120, c: 1 }],
   },
   // ---------- Le désert ----------
   mirage: {
-    pack: 'sec', name: 'Le mirage', look: ['#f2c98a', '#e4b673', '#f9d9a5', '#a0623a'], deco: 'sand', rule: 'À chaque mirage, tu changes de mouton ! Retrouve-toi vite, et profite de l’effet de surprise.',
+    pack: 'sec', icon: '🪞', name: 'Le Mirage', look: ['#f2c98a', '#e4b673', '#f9d9a5', '#a0623a'], deco: 'sand', rule: 'À chaque mirage, tu changes de mouton ! Retrouve-toi vite, et profite de l’effet de surprise.',
     obstacles: put('cactus', [220, 420], [620, 640], [300, 860]), swap: true,
   },
   canyon: {
-    pack: 'sec', name: 'Le canyon', look: ['#dd8f62', '#cc7c50', '#eaa57b', '#5b3049'], deco: 'sand', rule: 'La meute chasse entre les rochers. Mets toujours une pierre entre elle et toi.',
+    pack: 'sec', icon: '🪨', name: 'Le Canyon', look: ['#dd8f62', '#cc7c50', '#eaa57b', '#5b3049'], deco: 'sand', rule: 'La meute chasse entre les rochers. Mets toujours une pierre entre elle et toi.',
     obstacles: put('rock', [170, 330, 66], [640, 360, 66], [410, 560, 60], [170, 780, 66], [650, 800, 66]), beasts: true,
   },
   oasis: {
-    pack: 'sec', name: 'L’oasis', look: ['#efd58d', '#e0c274', '#f8e4aa', '#8a5a3a'], deco: 'sand', rule: 'Le sable avance et le terrain rétrécit autour de l’oasis. Bientôt, tout le monde sera collé à toi.',
+    pack: 'sec', icon: '🏝️', name: 'L’Oasis', look: ['#efd58d', '#e0c274', '#f8e4aa', '#8a5a3a'], deco: 'sand', rule: 'Le sable avance et le terrain rétrécit autour de l’oasis. Bientôt, tout le monde sera collé à toi.',
     obstacles: put('palm', [330, 540], [500, 660]), shrink: { to: [190, 340, 630, 860], c: '#c98d47' },
   },
   sables: {
-    pack: 'sec', name: 'Les sables mouvants', look: ['#e3b27a', '#d39f65', '#efc593', '#7a4a3a'], deco: 'sand', rule: 'Les tourbillons t’engluent. Six touffes de trèfle poussent juste à côté, bien sûr.',
+    pack: 'sec', icon: '🌀', name: 'Sables mouvants', look: ['#e3b27a', '#d39f65', '#efc593', '#7a4a3a'], deco: 'sand', rule: 'Les tourbillons t’engluent. Six touffes de trèfle poussent juste à côté, bien sûr.',
     obstacles: put('cactus', [410, 310], [410, 800]), mud: [{ x: 220, y: 380, r: 120 }, { x: 600, y: 420, r: 120 }, { x: 410, y: 590, r: 115 }, { x: 210, y: 820, r: 120 }, { x: 620, y: 820, r: 120 }], patches: dots([[110, 230], [710, 250], [240, 590], [590, 600], [140, 980], [690, 980]]),
   },
   galop: {
-    pack: 'sec', name: 'Le grand galop', look: ['#f0b45c', '#e09f45', '#f8c87c', '#5b3a2a'], deco: 'sand', air: 'sand', rule: 'Tout le troupeau galope ! Suivre un suspect des yeux devient un vrai sport.',
+    pack: 'sec', icon: '🏇', name: 'Le Galop', look: ['#f0b45c', '#e09f45', '#f8c87c', '#5b3a2a'], deco: 'sand', air: 'sand', rule: 'Tout le troupeau galope ! Suivre un suspect des yeux devient un vrai sport.',
     obstacles: put('cactus', [200, 560], [620, 400], [560, 850]), speed: 1.6,
   },
   // ---------- La mer ----------
   maree: {
-    pack: 'mer', name: 'La marée montante', look: ['#f4dda0', '#e7cc86', '#fbeabb', '#fffaf0'], deco: 'sand', rule: 'La mer grignote la plage. Remonte vers la bergerie avec le troupeau, l’air de rien.',
+    pack: 'mer', icon: '🏖️', name: 'La Marée', look: ['#f4dda0', '#e7cc86', '#fbeabb', '#fffaf0'], deco: 'sand', rule: 'La mer grignote la plage. Remonte vers la bergerie avec le troupeau, l’air de rien.',
     obstacles: put('palm', [180, 330], [640, 420]), shrink: { to: [40, 104, 780, 480], c: '#3f9fd0' },
   },
   phare: {
-    pack: 'mer', name: 'Le phare', look: ['#4f8fa8', '#437f98', '#63a2ba', '#fffaf0'], rule: 'Le faisceau balaie la côte. Dans la lumière, ne bouge plus : un loup qui marche y est trahi.',
+    pack: 'mer', icon: '💡', name: 'Le Phare', look: ['#4f8fa8', '#437f98', '#63a2ba', '#fffaf0'], rule: 'Le faisceau balaie la côte. Dans la lumière, ne bouge plus : un loup qui marche y est trahi.',
     obstacles: put('rock', [220, 500], [610, 760]), lamps: 1,
   },
   bateau: {
-    pack: 'mer', name: 'Le pont du bateau', look: ['#c98f5a', '#b87f4c', '#d8a270', '#fffaf0'], deco: 'wood', rule: 'Ça tangue ! Le pont penche d’un bord à l’autre et tout le monde glisse avec.',
+    pack: 'mer', icon: '⛵', name: 'Le Bateau', look: ['#c98f5a', '#b87f4c', '#d8a270', '#fffaf0'], deco: 'wood', rule: 'Ça tangue ! Le pont penche d’un bord à l’autre et tout le monde glisse avec.',
     obstacles: put('barrel', [250, 400], [570, 520], [270, 760], [590, 880]), wind: { calm: [0.8, 1.6], len: 2.6, str: 85, tilt: 1 },
   },
   cocotiers: {
-    pack: 'mer', name: 'L’île aux cocotiers', look: ['#f3dc94', '#e5ca79', '#fbe9b2', '#8a5a3a'], deco: 'sand', rule: 'Un trèfle d’or pousse sous les cocotiers. Les noix de coco tombent, elles aussi.',
+    pack: 'mer', icon: '🥥', name: 'Noix de coco', look: ['#f3dc94', '#e5ca79', '#fbe9b2', '#8a5a3a'], deco: 'sand', rule: 'Un trèfle d’or pousse sous les cocotiers. Les noix de coco tombent, elles aussi.',
     obstacles: put('palm', [230, 350], [600, 330], [410, 600], [220, 860], [610, 860]), fall: { every: 1.8, n: 2, k: 'coco' }, gold: true,
   },
   // ---------- La fête ----------
   ronde: {
-    pack: 'fete', name: 'La grande ronde', look: ['#f7a8b8', '#ee94a6', '#fcbecb', '#fffaf0'], air: 'confetti', rule: 'Quand l’accordéon part, tout le monde tourne dans le sens des aiguilles d’une montre. Suis la ronde !',
+    pack: 'fete', icon: '💃', name: 'La Ronde', look: ['#f7a8b8', '#ee94a6', '#fcbecb', '#fffaf0'], air: 'confetti', rule: 'Quand l’accordéon part, tout le monde tourne dans le sens des aiguilles d’une montre. Suis la ronde !',
     obstacles: put('hay', [410, 590]), dance: true,
   },
   piste: {
-    pack: 'fete', name: 'La piste de danse', look: ['#6b4fa8', '#5d4297', '#7d61ba', '#ffd97a'], deco: 'floor', air: 'confetti', rule: 'On tourne quand la ronde part, on se fige au coup de sifflet. Écoute bien !',
+    pack: 'fete', icon: '🪩', name: 'Le Disco', look: ['#6b4fa8', '#5d4297', '#7d61ba', '#ffd97a'], deco: 'floor', air: 'confetti', rule: 'On tourne quand la ronde part, on se fige au coup de sifflet. Écoute bien !',
     obstacles: put('barrel', [410, 590]), dance: true, nap: true,
   },
   carnaval: {
-    pack: 'fete', name: 'Le carnaval', look: ['#7fd0c4', '#6bbfb2', '#96dfd4', '#fffaf0'], air: 'confetti', rule: 'Les moutons ont trois couleurs, donc plus faciles à suivre. Mais les loups changent de costume en route !',
+    pack: 'fete', icon: '🎭', name: 'Le Carnaval', look: ['#7fd0c4', '#6bbfb2', '#96dfd4', '#fffaf0'], air: 'confetti', rule: 'Les moutons ont trois couleurs, donc plus faciles à suivre. Mais les loups changent de costume en route !',
     obstacles: put('barrel', [240, 440], [580, 740]), tints: 1, swap: true,
   },
   cirque: {
-    pack: 'fete', name: 'Sous le chapiteau', look: ['#e2725b', '#d2614b', '#ee8a74', '#ffd97a'], deco: 'floor', rule: 'Deux projecteurs parcourent la piste. Quand ils t’éclairent, fige-toi comme les autres.',
+    pack: 'fete', icon: '🎪', name: 'Le Cirque', look: ['#e2725b', '#d2614b', '#ee8a74', '#ffd97a'], deco: 'floor', rule: 'Deux projecteurs parcourent la piste. Quand ils t’éclairent, fige-toi comme les autres.',
     obstacles: put('barrel', [410, 460], [410, 760]), lamps: 2,
   },
 };
 const publicMap = k => ({ map: k, W, H, gate: GATE, patches: [], zones: [], sight: 0, ...MAPS[k] });
-const LEVELS = { packs: PACKS, list: Object.entries(MAPS).map(([k, m]) => ({ k, n: m.name, p: m.pack })) };
-module.exports = { W, H, GATE, MAPS, LEVELS, publicMap };
+// Réactions toutes prêtes du chat (les smileys, puis les phrases).
+const SMILEYS = ['😂', '😱', '😡', '😎', '🤫', '👀', '🐑', '🐺', '🦴', '👏'];
+const PHRASES = ['Et voilà, croqué !', 'Je t’ai vu !', 'C’est pas moi !', 'Bêêê…', 'Bien joué !', 'Oups…', 'Miam !', 'Tous à l’enclos !', 'Encore une !', 'On y va ?'];
+const LEVELS = { smileys: SMILEYS, phrases: PHRASES, packs: PACKS, list: Object.entries(MAPS).map(([k, m]) => ({ k, n: m.name, i: m.icon, p: m.pack })) };
+module.exports = { W, H, GATE, MAPS, SMILEYS, PHRASES, LEVELS, publicMap };
 
 mods['./maps'] = module.exports;
 })({ exports: {} });
 (function (module) {
 'use strict';
-const { W, H, GATE, MAPS, publicMap } = require('./maps');
+const { W, H, GATE, MAPS, SMILEYS, PHRASES, publicMap } = require('./maps');
 
 const SPEED = 108;          // identique pour les loups et les moutons
 const TURN = 7;             // rad/s, identique aussi
@@ -2964,6 +3022,17 @@ class Room {
     if (p.cawCd > 0) return;
     p.cawCd = 0.9; this.event({ k: 'caw', p: p.id });
   }
+  // Chat : 60 caractères, 3 messages d'affilée puis un toutes les 1,5 s.
+  // Un joueur éliminé voit tout le champ : pendant la manche, il n'a droit qu'aux réactions toutes prêtes, pour ne pas dénoncer les autres.
+  chat(p, text) {
+    const x = Array.from(String(text || '').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').replace(/\s+/g, ' ').trim()).slice(0, 60).join(''), now = Date.now();
+    if (!x) return;
+    if (this.phase === 'play' && !p.alive && !SMILEYS.includes(x) && !PHRASES.includes(x)) return this.send(p, { t: 'nochat', m: 'Éliminé : seulement les réactions toutes prêtes jusqu’à la fin de la manche.' });
+    p.talk = Math.min(3, (p.talk === undefined ? 3 : p.talk) + (now - (p.talkAt || now)) / 1500); p.talkAt = now;
+    if (p.talk < 1) return this.send(p, { t: 'nochat', m: 'Doucement, attends une seconde.' });
+    p.talk--; this.all({ t: 'chat', p: p.id, x });
+  }
+
   baa(p) {
     if (this.phase !== 'play' || !p.alive || p.cawCd > 0) return;
     p.cawCd = 0.7; this.event({ k: 'baa', id: p.ent.id }, p.ent);
@@ -3634,10 +3703,16 @@ return { ...mods['./maps'], ...mods['./game'] };
     send(p, m) {
       super.send(p, m);
       if (this.casting || !p.peer) return;
+      if (m.t === 'nochat') { this.push(m, p.id); if (this.phase === 'lobby' || this.phase === 'final') this.flushEvents(); return; }
       if (m.t === 'ev') this.push(m, p.id);
       if (m.k === 'clover' || m.k === 'swap' || m.t === 'round') this.setRound();
     }
-    all(m) { super.all(m); if (m.t === 'end' || m.t === 'final') this.push(m); if (m.t === 'state') this.setState(); }
+    all(m) { super.all(m); if (m.t === 'end' || m.t === 'final') this.push(m);
+      if (m.t === 'chat') {
+        // Au plus 5 messages dans l'envoi, pour rester sous la limite de taille ; hors manche il n'y a pas d'image, on publie tout de suite.
+        this.push(m); const c = this.ring.filter(e => e.m.t === 'chat'); if (c.length > 5) this.ring = this.ring.filter(e => e !== c[0]);
+        if (this.phase === 'lobby' || this.phase === 'final') this.flushEvents();
+      } if (m.t === 'state') this.setState(); }
     put(o) { Object.assign(this.pub, o); if (this.net) quiet(this.net.presence(o)); }
     setState() {
       const s = this.state();
@@ -3691,13 +3766,14 @@ return { ...mods['./maps'], ...mods['./game'] };
           if (!p) { refused[q.peer] = 1; r.put({ no: Object.keys(refused).slice(-6) }); continue; }
         }
         if (p.peer !== q.peer || !p.ws) {
-          p.peer = q.peer; p.gone = 0; p.nb = num(d.b); p.nm = num(d.m); p.input = null;
+          p.peer = q.peer; p.gone = 0; p.nb = num(d.b); p.nm = num(d.m); p.nc = Array.isArray(d.c) ? num(d.c[0]) : 0; p.input = null;
           p.ws = { readyState: 1, bufferedAmount: 0, send() {} };
           r.sendState(); if (r.map && r.phase !== 'lobby') r.setRound();
         }
         if (typeof d.r === 'string') r.rename(p, clean(d.r));
         const i = num(d.i, -1); r.input(p, i < 0 ? null : i * STEP);
         if (num(d.b) > p.nb) { p.nb = num(d.b); r.bite(p, num(d.bt)); }
+        if (Array.isArray(d.c) && num(d.c[0]) > p.nc) { p.nc = num(d.c[0]); if (typeof d.c[1] === 'string') r.chat(p, d.c[1].slice(0, 300)); }
         if (num(d.m) > p.nm) { p.nm = num(d.m); r.baa(p); }
       }
       for (const q of left) { const p = r.humans().find(x => x.peer === q.peer && x !== me); if (p && p.ws) { p.ws = null; p.gone = 0; p.input = null; r.sendState(); } }
@@ -3717,7 +3793,7 @@ return { ...mods['./maps'], ...mods['./game'] };
 
     return {
       get(m) {
-        if (m.t === 'i') r.input(me, m.a); else if (m.t === 'b') r.bite(me, num(m.id)); else if (m.t === 'm') r.baa(me);
+        if (m.t === 'i') r.input(me, m.a); else if (m.t === 'b') r.bite(me, num(m.id)); else if (m.t === 'm') r.baa(me); else if (m.t === 'say') r.chat(me, m.x);
         else if (m.t === 'name') r.rename(me, clean(m.name));
         else if (m.t === 'cfg') r.setCfg(m.cfg);
         else if (m.t === 'start') { const e = r.start(); if (e) say({ t: 'err', m: e }); }
@@ -3735,7 +3811,7 @@ return { ...mods['./maps'], ...mods['./game'] };
   // ---------- Ceux qui rejoignent ----------
   function guest(sock, m) {
     const code = String(m.code || '').toUpperCase(), token = m.token || uid(), say = x => sock.deliver(x);
-    let g = null, peer = null, me = 0, seq = -1, st = '', rd = '', data = null, snapN = -1, vis = null, over = false, away = 0, b = 0, z = 0;
+    let g = null, peer = null, me = 0, seq = -1, st = '', rd = '', data = null, snapN = -1, vis = null, over = false, away = 0, b = 0, z = 0, said = 0;
     const end = t => { if (over) return; api.stop(); say({ t: 'err', m: t, gone: 1 }); };
     const wait = setTimeout(() => { if (!me) end('Aucune partie avec ce code. Vérifie les 4 lettres, ou demande à l’hôte de rouvrir la page.'); }, P2P ? 25000 : 9000);
     function roundMsg(q) {
@@ -3786,7 +3862,7 @@ return { ...mods['./maps'], ...mods['./game'] };
         if (!g) return;
         if (x.t === 'i') quiet(g.presence({ i: x.a === null ? -1 : ((Math.round(x.a / STEP) % 16) + 16) % 16 }));
         else if (x.t === 'name') quiet(g.presence({ r: clean(x.name) }));
-        else if (x.t === 'b') quiet(g.presence({ b: ++b, bt: num(x.id) })); else if (x.t === 'm') quiet(g.presence({ m: ++z }));
+        else if (x.t === 'b') quiet(g.presence({ b: ++b, bt: num(x.id) })); else if (x.t === 'm') quiet(g.presence({ m: ++z })); else if (x.t === 'say') quiet(g.presence({ c: [++said, Array.from(String(x.x)).slice(0, 60).join('')] }));
       },
       stop(bye) {
         if (over) return; over = true; clearTimeout(wait); clearInterval(watch);
@@ -3838,6 +3914,37 @@ return { ...mods['./maps'], ...mods['./game'] };
       .map(q => ({ code: q.presence.open.c, name: clean(q.presence.open.n), count: num(q.presence.open.p, 1), playing: !!q.presence.open.s })).slice(0, 8)), () => fn(null));
   });
 })();
+
+</script>
+<script>/* news.js */
+'use strict';
+// Nouveautés affichées sur la page d'accueil, de la plus récente à la plus ancienne.
+// Pour annoncer une mise à jour : ajouter un bloc en haut de la liste, avec un nouvel `id`.
+// Les `slides` du premier bloc forment le tuto, montré une seule fois par téléphone et par `id`.
+window.NEWS = [
+  { id: '2026-12-23', date: '23 décembre 2026', title: 'La grande mise à jour', slides: [
+    ['🔗', 'Invite en un geste', 'Dans la salle, touche « Copier » et envoie le lien : tes amis arrivent droit dans ta partie.'],
+    ['🐺🦴', 'Et voilà, croqué !', 'Ta cible est entourée quand elle est à portée. Croque-la et elle finit en tas d’os. Un vrai mouton ne rapporte rien !'],
+    ['😂💬', 'Réagis dans le chat', 'Touche la bulle, dans la salle ou en jeu : un smiley, une phrase toute prête ou ton propre texte.'],
+    ['🎯🌊🎪', '35 mondes à retenir', 'Chacun a son nom, son symbole et sa règle. L’hôte les choisit dans « Mondes ».'],
+    ['🎵', 'Une musique par univers', 'Le bouton « Son » coupe d’abord la musique, puis tous les bruits.'],
+  ], items: [
+    ['Jeu en ligne', 'on joue sans compte, avec un QR code ou un code à 4 lettres.'],
+    ['Chat', 'réagis avec un smiley, une phrase toute prête ou ton propre texte.'],
+    ['Lien d’invitation', 'copie-le et envoie-le : tes amis arrivent droit dans ta partie.'],
+    ['30 nouveaux mondes', 'glace, marée, terriers magiques, carnaval… 35 en tout.'],
+    ['Des noms faciles', 'chaque monde a son nom et son symbole, affichés sur une pancarte.'],
+    ['Croc plus précis', 'ta cible est entourée quand elle est à portée.'],
+    ['Attention aux erreurs', 'un mouton croqué finit en tas d’os, et le troupeau diminue.'],
+    ['Nouvelle bande-son', 'une musique par univers et des bruitages refaits.'],
+  ] },
+  { title: 'Avant ça', items: [
+    ['Vrais loups', 'la meute attaque, il faut l’éviter.'],
+    ['Loups automatiques', 'trois niveaux : facile, moyen ou difficile.'],
+    ['Pseudo', 'tu peux le changer dans la salle.'],
+    ['Téléphone à la verticale', 'le champ en haut, les commandes sous les pouces.'],
+  ] },
+];
 
 </script>
 <script>/* audio.js */
@@ -4006,6 +4113,7 @@ const Snd = (() => {
     mirage: fx(t => { duck(0.3, 1); run([0, 3, 6, 9, 12, 9, 6], 0.055, 0, 0.18); hiss(t, 0.7, 900, 0.16, { to: 5200, a: 0.2 }); }),
     dance: fx(t => { duck(0.6, 0.4); run([4, 7, 9, 7], 0.11, 0, 0.26); }),
     bark: fx(t => { duck(0.4, 0.7); for (const a of [0, 0.23]) { osc(330, t + a, 0.13, 0.36, { type: 'sawtooth', to: 165, lp: 1500 }); hiss(t + a, 0.09, 1000, 0.4); } }),
+    chat: fx(t => { osc(740, t, 0.09, 0.2, { to: 880 }); osc(1110, t + 0.08, 0.14, 0.16); }),
     tap: fx(t => osc(620, t, 0.05, 0.3, { to: 820 })),
     go: fx(() => run([0, 4, 7, 11], 0.09, 0, 0.26)),
     win: fx(t => { duck(0.15, 1.5); run([0, 2, 4, 7, 4, 7, 9, 11], 0.105); }),
@@ -4096,14 +4204,44 @@ const Draw = (() => {
     c.beginPath(); c.moveTo(6, 17); c.lineTo(17, 32); c.lineTo(5, 31); c.closePath(); c.fill();
   }
 
+  // Mouton ou loup croqué : un petit tas d'os. L'écharpe d'un loup reste posée dessus.
+  function bones(c, e, time) {
+    if (!e.boneT) e.boneT = time;
+    const k = Math.min(1, (time - e.boneT) / 0.32), pop = 1 + Math.sin(k * Math.PI) * 0.28, d = Math.cos(e.h) < 0 ? -1 : 1, B = '#fff6df', S = '#e6d6b4';
+    const bone = (x, y, a, l, w = 7) => {
+      c.save(); c.translate(x, y); c.rotate(a); c.lineCap = 'round';
+      for (const [q, col] of [[3, INK], [0, B]]) { c.strokeStyle = col; c.lineWidth = w + q * 1.7; c.beginPath(); c.moveTo(-l, 0); c.lineTo(l, 0); c.stroke(); for (const s of [-1, 1]) for (const v of [-1, 1]) circ(c, s * (l + 1.5), v * w * 0.52, w * 0.62 + q * 0.85, col); }
+      c.restore();
+    };
+    oval(c, e.x, e.y + 22, 36, 10, 'rgba(43,27,61,.22)');
+    c.save(); c.translate(e.x, e.y + (1 - k) * -10); c.scale(d * pop, pop);
+    bone(-4, 17, 0.18, 21); bone(-6, 14, -0.42, 19);
+    // Côtes
+    c.lineCap = 'round'; for (const [w, col] of [[9, INK], [4.6, B]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-27, 3); c.quadraticCurveTo(-10, -7, 8, 1); c.stroke(); for (const x of [-20, -11, -2]) { c.beginPath(); c.moveTo(x, -1); c.quadraticCurveTo(x - 7, 9, x + 1, 16); c.stroke(); } }
+    // Crâne
+    c.translate(21, 2); c.rotate(0.16);
+    if (e.wolf) for (const x of [-9, 5]) { c.fillStyle = B; c.strokeStyle = INK; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 5, -8); c.lineTo(x - 1, -23); c.lineTo(x + 6, -9); c.closePath(); c.fill(); c.stroke(); }
+    oval(c, 0, -2, 17, 14.5, INK); oval(c, 9, 7, 12.5, 9, INK); oval(c, 0, -2, 14, 11.5, B); oval(c, 9, 7, 9.5, 6, B); oval(c, -3, 3, 9, 4, S);
+    circ(c, -4, -3, 4.2, INK); circ(c, 7, -3, 4.2, INK); circ(c, 15, 5, 1.8, INK);
+    c.strokeStyle = INK; c.lineWidth = 1.8; for (const x of [5, 9, 13]) { c.beginPath(); c.moveTo(x, 8); c.lineTo(x, 12); c.stroke(); }
+    c.restore();
+    if (e.wolf && e.color) { c.save(); c.translate(e.x, e.y + 11); c.lineCap = 'round'; for (const [w, col] of [[15, INK], [9.5, e.color]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(-d * 24, 2); c.quadraticCurveTo(-d * 8, 13, d * 7, 6); c.moveTo(-d * 20, 4); c.lineTo(-d * 26, 17); c.stroke(); } c.restore(); }
+  }
+  // Touffes de laine qui s'envolent au moment du croc.
+  function tufts(c, x, y, k) {
+    c.globalAlpha = 1 - k * k; for (let i = 0; i < 9; i++) { const a = i * 0.698 + 0.3, r = 14 + (34 + i % 3 * 13) * Math.sqrt(k), px = x + Math.cos(a) * r, py = y - 6 + Math.sin(a) * r * 0.7 + k * k * 22, s = (9 - i % 3 * 1.6) * (1 - k * 0.35); circ(c, px, py, s + 2.2, INK); circ(c, px, py, s, '#fffaf0'); circ(c, px - 2, py - 2, s * 0.5, '#fff'); } c.globalAlpha = 1;
+  }
+
   // e : {x,y,h,st,walk,idle,color?}  mode wolf : loup démasqué
   function sheep(c, e, s, time) {
     const cos = Math.cos(e.h), sin = Math.sin(e.h), st = e.st;
+    if (st === 4) return bones(c, e, time);
+    e.boneT = 0;
     oval(c, e.x, e.y + 25, 33, 9, 'rgba(43,27,61,.2)');
     c.save(); c.translate(e.x, e.y);
     const spr = woolSprite(s, e.tint || 0);
     const wolf = e.wolf;
-    if (st === 3 || st === 4) {
+    if (st === 3) {
       c.rotate((cos < 0 ? -1 : 1) * 0.12);
       if (wolf) {
         oval(c, 0, 6, 32, 19, INK); oval(c, 0, 5, 29.4, 16.4, WOLF);
@@ -4291,6 +4429,13 @@ const Draw = (() => {
     c.beginPath(); c.rect(705, 18, 190, 72); c.fill(); c.stroke();
     c.fillStyle = roof; c.beginPath(); c.moveTo(682, 26); c.lineTo(730, -44); c.lineTo(870, -44); c.lineTo(918, 26); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#2a1626'; c.beginPath(); c.roundRect(762, 34, 76, 56, [30, 30, 0, 0]); c.fill(); c.restore();
+    // Pancarte en bois avec le nom du monde, à gauche de la bergerie.
+    if (r.name) {
+      const t = (r.icon || '') + ' ' + r.name; let z = 30; const font = () => { c.font = '900 ' + z + 'px ui-rounded,system-ui,sans-serif'; return c.measureText(t).width; }; let tw = font(); while (tw > 236 && z > 20) { z--; tw = font(); }
+      const bw = tw + 34, bx = -14; c.strokeStyle = INK; c.lineWidth = 4; c.fillStyle = '#8a5a3a'; for (const q of [24, bw - 36]) { c.beginPath(); c.roundRect(bx + q, 38, 11, 34, 3); c.fill(); c.stroke(); }
+      c.fillStyle = '#d9a566'; c.beginPath(); c.roundRect(bx, -6, bw, 50, 9); c.fill(); c.stroke(); c.strokeStyle = '#bd8648'; c.lineWidth = 2.5; line([bx + 10, 6], [bx + bw - 12, 6]); line([bx + 10, 35], [bx + bw - 12, 35]);
+      c.fillStyle = INK; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText(t, bx + 17, 20); c.textBaseline = 'alphabetic';
+    }
     for (const o of r.obstacles || []) {
       if (o.k === 'hay') {
         oval(c, o.x, o.y + o.r * 0.12, o.r + 5, o.r * 0.95, 'rgba(43,27,61,.22)');
@@ -4399,7 +4544,7 @@ const Draw = (() => {
     oval(c, w * 0.8, h * 0.66, w * 0.75, h * 0.24, '#6fb24a'); oval(c, w * 0.15, h * 0.74, w * 0.85, h * 0.26, '#8fcf5b');
     c.fillStyle = '#8fcf5b'; c.fillRect(0, h * 0.76, w, h * 0.24);
   }
-  return { beast, lane, warn, sheep, crow, field, tall, air, stream, tide, lamp, falling, gold, dog, target, label, shape, sky, circ, star, ZONES, INK };
+  return { tufts, beast, lane, warn, sheep, crow, field, tall, air, stream, tide, lamp, falling, gold, dog, target, label, shape, sky, circ, star, ZONES, INK };
 })();
 
 </script>
@@ -4440,9 +4585,11 @@ const tx = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 function reset() {
   me = 0; code = ''; S = null; round = null; snaps = []; wantIn = null; reveal = null; ents.clear(); crows.clear();
   store('beeluff', null); if (ws) { const w = ws; ws = null; w.close(); }
-  $('#net').hidden = true; paint();
+  $('#net').hidden = true; chatOpen(false); $('#log').replaceChildren(); $('#feed').replaceChildren(); paint();
 }
 function err(t) { $('#err').textContent = t; }
+// Partie quittée : l'adresse n'y ramène plus, et on peut en créer une autre.
+function forget() { try { history.replaceState(null, '', location.pathname); } catch {} $('#create').hidden = false; $('#code').value = ''; }
 
 function on(m) {
   if (m.t === 'joined') {
@@ -4457,9 +4604,11 @@ function on(m) {
   else if (m.t === 'ev') event(m);
   else if (m.t === 'end') endRound(m);
   else if (m.t === 'final') finale();
+  else if (m.t === 'chat') heard(m);
+  else if (m.t === 'nochat') { if (inGame()) toast(m.m, 2.5); else err(m.m); }
   else if (m.t === 'err') { if (m.gone) reset(); else if (!me) { wantIn = null; if (ws) { const w = ws; ws = null; w.close(); } } err(m.m); }
   else if (m.t === 'warn') { err(m.m); if (inGame()) toast(m.m, 4); }
-  else if (m.t === 'left') { if (!WEB) history.replaceState(null, '', location.pathname); reset(); }
+  else if (m.t === 'left') { forget(); reset(); }
 }
 
 // L'écran reste allumé pendant la partie : si le téléphone de l'hôte s'endort, tout le monde est coupé.
@@ -4470,10 +4619,10 @@ document.addEventListener('visibilitychange', awake); addEventListener('pointerd
 function startRound(m) {
   round = m; you = m.you; mask = m.mask; snaps = []; offset = null; ents.clear(); crows.clear(); fx = [];
   beasts.clear(); howl = null; dyn = {}; aim = 0; rainEnd = 0; danceOn = false; late = false; shake = 0; youAt = 0; Snd.theme(m.pack); reveal = null; call = null; lightning = 0; cdUntil = 0; fogR = m.sight; dirty = true;
-  $('#result').classList.remove('show'); $('#toast').classList.remove('show');
+  $('#result').classList.remove('show'); $('#toast').classList.remove('show'); $('#banner').classList.remove('show');
   introEnd = m.intro ? performance.now() + m.intro * 1000 : 0;
   const c = $('#card'); c.classList.toggle('show', !!m.intro);
-  c.children[0].textContent = m.name; c.children[1].textContent = m.rule;
+  c.children[0].textContent = m.icon + ' ' + m.name; c.children[1].textContent = m.rule;
   if (!m.intro && !you) toast('Tu entres en jeu à la prochaine manche', 4);
   release(); paint();
 }
@@ -4492,8 +4641,8 @@ function event(m) {
     case 'baa': Snd.baa(); if (e) fx.push({ k: 'baa', e, t: 0, d: 0.9 }); break;
     case 'bite': Snd.bite(); if (e) fx.push({ k: 'word', s: 'Croc !', c: '#ff8a7a', x: e.x, y: e.y - 62, t: 0, d: 0.6 }); break;
     case 'bonk': Snd.bonk(); if (e) fx.push({ k: 'word', s: 'Boïng', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.8 }); if (e) fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.45 }); break;
-    case 'got': Snd.got(); buzz([40, 40, 90]); shake = 0.35; toast('Miam ! Tu as croqué ' + (P(m.p) ? P(m.p).name : 'un loup') + ' : +1', 2.6, '#1fa35c'); break;
-    case 'eaten': Snd.eaten(); if (e) { fx.push({ k: 'word', s: 'Miam', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.9 }); fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.5 }); } break;
+    case 'got': Snd.got(); buzz([40, 40, 90]); shake = 0.35; banner('Et voilà, croqué !', P(m.p) ? P(m.p).name + ' : +1 point' : '+1 point'); break;
+    case 'eaten': Snd.eaten(); if (e) { fx.push({ k: 'word', s: 'Miam', c: '#fff', x: e.x, y: e.y - 50, t: 0, d: 0.9 }); fx.push({ k: 'wool', x: e.x, y: e.y, t: 0, d: 0.8 }); } break;
     case 'oops': buzz(30); toast('Tu as croqué un vrai mouton : 0 point', 1.8); break;
     case 'miss': Snd.miss(); { const q = ents.get(you); if (q) fx.push({ k: 'word', s: 'Raté', c: '#ffd23f', x: q.x, y: q.y - 60, t: 0, d: 0.9 }); } break;
     case 'swap': you = m.id; youAt = performance.now(); aim = 0; buzz([30, 30, 30]); toast('Mirage ! Tu as changé de mouton', 2.4); break;
@@ -4509,7 +4658,7 @@ function event(m) {
     case 'goldgone': if (!$('#toast').textContent.includes('+1')) toast('Quelqu’un a mangé le trèfle d’or', 2); break;
     case 'pop': Snd.pop(); break;
     case 'out': {
-      Snd.out(); if (e) fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, d: 0.6 });
+      Snd.out(); if (e) fx.push({ k: 'wool', x: e.x, y: e.y, t: 0, d: 0.8 });
       if (m.p === me) { you = 0; mask = 0; release(); buzz([80, 60, 160]); toast(m.w ? 'Un vrai loup t’a eu ! Tu deviens un corbeau' : 'Croqué ! Tu deviens un corbeau', 3.5); paint(); }
       else if (P(m.p)) toast((m.w ? 'La meute a eu ' : 'Loup démasqué : ') + P(m.p).name, 2.6);
       break;
@@ -4538,6 +4687,10 @@ function toast(t, s, col) {
   n.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => n.classList.remove('show'), s * 1000);
 }
 
+// Grand message au centre du champ, sans bloquer les touchers.
+let banT = 0;
+function banner(t, sub) { const b = $('#banner'); b.replaceChildren(el('b', t), el('span', sub)); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); clearTimeout(banT); banT = setTimeout(() => b.classList.remove('show'), 2300); }
+
 let resT = 0;
 function endRound(m) {
   reveal = new Map(m.reveal); call = null; you = 0; dyn = {}; danceOn = false; rainEnd = 0; release(); if (m.winner === me) Snd.win(); else Snd.lose();
@@ -4548,8 +4701,26 @@ function endRound(m) {
   resT = setTimeout(() => { if (round === r && S.phase === 'reveal') board(title, m.gains, w && m.why === 'clover' ? 'Tous les trèfles ont été broutés.' : ''); }, 2800);
   paint();
 }
+// ---------- Chat ----------
+// Les messages portent le pseudo du joueur, jamais la place de son mouton.
+function heard(m) {
+  const p = P(m.p); if (!p || typeof m.x !== 'string') return;
+  const line = () => { const d = el('div', undefined, 'msg' + (LEVELS.smileys.includes(m.x) ? ' emo' : '')), n = el('b', p.name); n.style.color = COLORS[p.color]; if (inGame()) n.style.filter = 'brightness(1.5)'; d.append(n, el('span', m.x)); return d; };
+  const log = $('#log'); log.append(line()); while (log.childElementCount > 6) log.firstChild.remove();
+  if (inGame()) { const f = $('#feed'), d = line(); f.append(d); while (f.childElementCount > 3) f.firstChild.remove(); setTimeout(() => d.remove(), 5000); }
+  if (m.p !== me) Snd.chat();
+}
+function chatOpen(on) { const c = $('#chat'); if (on && !S) return; c.hidden = !on; if (on) release(); else { $('#ctext').blur(); c.classList.remove('up'); } }
+function say(x) { x = x.trim(); if (x) { tx({ t: 'say', x }); Snd.wake(); } chatOpen(false); }
+for (const [id, list] of [['#smileys', LEVELS.smileys], ['#phrases', LEVELS.phrases]]) for (const x of list) { const b = el('button', x); b.type = 'button'; b.onclick = () => say(x); $(id).append(b); }
+$('#talk').onclick = $('#ltalk').onclick = () => { err(''); chatOpen($('#chat').hidden); };
+$('#cclose').onclick = () => chatOpen(false);
+$('#cform').onsubmit = e => { e.preventDefault(); const i = $('#ctext'); say(i.value); i.value = ''; };
+// Clavier du téléphone : le panneau monte en haut de l'écran, il n'est jamais caché dessous.
+$('#ctext').onfocus = () => $('#chat').classList.add('up');
+
 function board(title, gains, note) {
-  const b = $('#result'); b.replaceChildren(el('h2', title));
+  const b = $('#result'); b.replaceChildren(el('h2', title)); if (round) b.append(el('p', round.icon + ' ' + round.name, 'where'));
   const list = el('div', undefined, 'cols' + (S.players.length > 4 ? ' two' : ''));
   for (const p of [...S.players].sort((x, y) => y.score - x.score)) {
     const r = el('div', undefined, 'who'), i = el('i'); i.style.background = COLORS[p.color];
@@ -4571,7 +4742,7 @@ function paint() {
   Snd.theme(inGame() && round ? round.pack : 'menu');
   const game = !!inGame(), lob = !!S && !game;
   menu.hidden = game; hud.hidden = !game; stage.classList.toggle('play', game);
-  $('#home').hidden = !!S; $('#lobby').hidden = !lob; if (!lob) renaming(false);
+  $('#home').hidden = $('#news').hidden = !!S; $('#lobby').hidden = !lob; if (!lob) renaming(false);
   if (lob) lobby();
   if (game) {
     const w = $('#wolves'); w.replaceChildren();
@@ -4606,6 +4777,7 @@ function lobby() {
   const link = WEB ? window.SITE_URL + '#' + code : (local ? lan : location.origin) + '/?r=' + code;
   if (WEB) webQR(link);
   else { const q = '/qr.svg?u=' + encodeURIComponent(link); if ($('#qr').getAttribute('src') !== q) $('#qr').src = q; }
+  $('#link').value = link; $('#send').hidden = !navigator.share;
   $('#lcode').textContent = code; $('#url').textContent = window.PAGES ? 'Scanne, ou ouvre ' + window.SITE_URL.replace(/^https?:\/\/|\/$/g, '') + ' et tape le code.' : WEB ? 'Les autres ouvrent cette page et touchent « Rejoindre ».' : 'Scanne, ou ouvre ' + link.replace(/^https?:\/\//, '').replace(/\/\?r=.*/, '');
   $('#plist').replaceChildren(...S.players.map(p => {
     const li = el('li', undefined, p.on ? '' : 'off'), i = el('i'); i.style.background = COLORS[p.color]; li.append(i, el('span', p.name));
@@ -4626,7 +4798,7 @@ function worlds(host) {
   const box = $('#worlds');
   if (!box.firstChild) for (const p in LEVELS.packs) {
     const d = el('div', undefined, 'pack'), h = el('button', LEVELS.packs[p], 'head'), l = el('div', undefined, 'list'); h.type = 'button'; h.dataset.pack = p;
-    for (const w of LEVELS.list.filter(w => w.p === p)) { const b = el('button', w.n); b.type = 'button'; b.dataset.w = w.k; l.append(b); } d.append(h, l); box.append(d);
+    for (const w of LEVELS.list.filter(w => w.p === p)) { const b = el('button', w.i + ' ' + w.n); b.type = 'button'; b.dataset.w = w.k; l.append(b); } d.append(h, l); box.append(d);
   }
   const on = new Set(S.cfg.maps); $('#wcount').textContent = on.size + ' sur ' + world.size;
   box.querySelectorAll('[data-w]').forEach(b => { b.classList.toggle('on', on.has(b.dataset.w)); b.setAttribute('aria-pressed', on.has(b.dataset.w)); b.disabled = !host; });
@@ -4658,6 +4830,15 @@ $('#create').onclick = () => enter({ t: 'create' });
 $('#join').onclick = () => { const c = $('#code').value.trim().toUpperCase(); if (c.length !== 4) return err('Le code de la partie fait 4 lettres.'); enter({ t: 'join', code: c }); };
 $('#code').onkeydown = e => { if (e.key === 'Enter') $('#join').click(); };
 $('#start').onclick = () => { Snd.wake(); tx({ t: 'start' }); };
+// Copie du lien, même là où le navigateur refuse le presse-papiers (adresse Wi-Fi en http, page intégrée).
+let copyT = 0;
+$('#link').onfocus = e => e.target.select();
+$('#copy').onclick = async () => {
+  const i = $('#link'), b = $('#copy'); let ok = false; i.focus(); i.setSelectionRange(0, i.value.length);
+  try { await navigator.clipboard.writeText(i.value); ok = true; } catch { try { ok = document.execCommand('copy'); } catch {} }
+  b.textContent = ok ? 'Copié !' : 'Copie-le'; if (ok) i.blur(); clearTimeout(copyT); copyT = setTimeout(() => { b.textContent = 'Copier'; }, 2000);
+};
+$('#send').onclick = () => navigator.share({ title: 'Bêêluff', text: 'Rejoins ma partie de Bêêluff !', url: $('#link').value }).catch(() => {});
 function renaming(open) {
   $('#rename').hidden = !open; $('#edit').hidden = open;
   if (open) { $('#newname').value = mine() ? mine().name : ''; $('#newname').focus(); $('#newname').select(); }
@@ -4684,6 +4865,8 @@ let SW = 0, SH = 0, dpr = 1, view = { s: 1, x: 0, y: 0 }, bg = null, joyR = 60, 
 const safe = side => parseFloat(getComputedStyle($('#safe'))['padding' + side]) || 0;
 function layout() {
   const w = innerWidth, h = innerHeight, nd = Math.min(2, devicePixelRatio || 1);
+  // Clavier ouvert : la fenêtre rétrécit, mais le champ de jeu ne doit pas bouger.
+  if (SW === w && h < SH && document.activeElement === $('#ctext')) return;
   if (w !== SW || h !== SH || nd !== dpr) {
     SW = w; SH = h; dpr = nd; dirty = true;
     stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
@@ -4701,13 +4884,16 @@ function layout() {
     view = { s, x: (SW - round.W * s) / 2, y: y0 };
     const room = Math.min(free, 260); joyR = Math.min(72, room / 2 - 16);
     ay = bottom - room / 2 + 4; jx = Math.max(joyR + 14, SW * 0.22); biteD = Math.min(124, room - 34); bx = SW - Math.max(biteD / 2 + 14, SW * 0.19);
-    baaD = Math.min(76, biteD * 0.62); by = ay + (biteD - baaD) / 2; at($('#baa'), (jx + joyR + bx - biteD / 2) / 2, by, baaD);
+    baaD = Math.min(76, biteD * 0.62); by = ay + (biteD - baaD) / 2; const mx = (jx + joyR + bx - biteD / 2) / 2; at($('#baa'), mx, by, baaD);
+    // Bulle du chat : au-dessus de « Bêê », dans la place libre entre le champ et le bouton.
+    const y1 = y0 + (round.H + 22) * s, free2 = by - baaD / 2 - y1; const td = Math.max(36, Math.min(56, free2 - 8)); at($('#talk'), mx, by - baaD / 2 - 5 - td / 2, td); $('#feed').style.top = y1 - 26 + 'px';
   } else {
     // Écran large (ordinateur, tablette) : commandes de chaque côté du champ.
     const s = Math.min(bottom - top - 8, SH) / (round.H + 34), side = (SW - round.W * s) / 2;
     view = { s, x: side, y: top + 2 };
     joyR = Math.max(34, Math.min(76, side / 2 - 12)); jx = side / 2; bx = SW - side / 2; biteD = Math.min(130, joyR * 1.75); baaD = biteD * 0.62;
     ay = bottom - joyR - 26; at($('#baa'), bx, ay - biteD / 2 - baaD / 2 - 14, baaD);
+    at($('#talk'), jx, ay - joyR - 40, 44); $('#feed').style.top = SH - 12 + 'px';
   }
   if (old.s !== view.s || old.x !== view.x || old.y !== view.y) dirty = true;
   joyHome = { x: jx, y: ay };
@@ -4743,7 +4929,7 @@ function pickAim(my) {
     if (e === my || !e.live || e.st === 3 || e.st === 4) continue;
     const dx = e.x - my.x, dy = e.y - my.y, d = Math.hypot(dx, dy), off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - dir), Math.cos(Math.atan2(dy, dx) - dir)));
     if (d > 118 || (d > 56 && off > 1.15)) continue;
-    const v = d + off * 60 - (e.id === aim ? 22 : 0); if (v < score) { score = v; best = e.id; }
+    const v = d + off * 60 - (e.id === aim ? 45 : 0); if (v < score) { score = v; best = e.id; }
   }
   return best;
 }
@@ -4754,12 +4940,12 @@ for (const [id, f] of [['#bite', bite], ['#baa', () => tx({ t: 'm' })]]) {
 const DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 function keySteer() { let x = 0, y = 0; for (const k of keys) { x += DIR[k][0]; y += DIR[k][1]; } steer(x || y ? Math.atan2(y, x) : null); }
 addEventListener('keydown', e => {
-  if (!inGame()) return; Snd.wake();
+  if (!inGame() || e.target.tagName === 'INPUT') { if (e.key === 'Escape') chatOpen(false); return; } Snd.wake();
   if (DIR[e.key]) { e.preventDefault(); keys.add(e.key); keySteer(); } else if (!e.repeat && e.key === ' ') { e.preventDefault(); bite(); } else if (!e.repeat && e.key.toLowerCase() === 'b') tx({ t: 'm' });
 });
 addEventListener('keyup', e => { if (keys.delete(e.key)) keySteer(); });
 addEventListener('blur', () => { if (keys.size || joy.id !== null) release(); });
-document.addEventListener('touchmove', e => { if (inGame()) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (inGame() && !e.target.closest('#chat')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => { if (inGame()) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wantIn && !ws) { retry = 0; connect(); } });
@@ -4855,6 +5041,7 @@ function frame(ts) {
   fx = fx.filter(f => {
     f.t += dt; const k = f.t / f.d; if (k >= 1) return false; g.globalAlpha = 1 - k * k; g.font = '900 24px ui-rounded,system-ui,sans-serif';
     if (f.k === 'baa') Draw.label(g, 'Bêê', f.e.x, f.e.y - 44 - k * 18, '#fff');
+    else if (f.k === 'wool') Draw.tufts(g, f.x, f.y, k);
     else if (f.k === 'word') { g.font = '900 30px ui-rounded,system-ui,sans-serif'; Draw.label(g, f.s, f.x, f.y - k * 26, f.c); }
     else if (f.k === 'caw') { const c = crows.get(f.p); if (c) Draw.label(g, 'Croâ !', c.x + 48, c.y - 6 - k * 12, '#ffd23f'); }
     else for (let i = 0; i < 9; i++) { const a = i * 0.7; Draw.circ(g, f.x + Math.cos(a) * k * 62, f.y + Math.sin(a) * k * 40, 13 * (1 - k), '#fffaf0'); }
@@ -4878,12 +5065,40 @@ function fog(dt, my) {
 }
 
 // ---------- Démarrage ----------
+// Dernière mise à jour visible, les précédentes repliées.
+(window.NEWS || []).forEach((n, i) => {
+  const box = el(i ? 'details' : 'div'), ul = el('ul');
+  if (i) box.append(el('summary', n.title)); else { const h = el('p', undefined, 'when'); h.append(el('b', n.title), el('small', n.date)); box.append(h); }
+  for (const [t, d] of n.items) { const li = el('li'); li.append(el('b', t), ' : ' + d); ul.append(li); }
+  box.append(ul); $('#news').append(box);
+});
 try { $('#name').value = localStorage.getItem('beeluff-name') || ''; } catch {}
 const urlCode = ((WEB ? location.hash.slice(1) : new URLSearchParams(location.search).get('r')) || '').toUpperCase().slice(0, 4);
 if (urlCode) { $('#code').value = urlCode; $('#create').hidden = !WEB; }
 $('#name').addEventListener('input', e => { try { localStorage.setItem('beeluff-name', e.target.value.trim()); } catch {} });
 if (WEB) watchGames(openGames);
 try { const s = JSON.parse(store('beeluff')); if (s && s.token && (!urlCode || s.code === urlCode)) connect(s); } catch {}
+// Tuto des nouveautés : une seule fois par mise à jour sur ce téléphone. Jamais devant quelqu'un qui rejoint une partie.
+const tour = (window.NEWS || [])[0] || {};
+function tourClose() { $('#tour').hidden = true; }
+function tourOpen() {
+  if (!tour.slides || S || ws || urlCode) return;
+  try { if (localStorage.getItem('beeluff-news') === tour.id) return; localStorage.setItem('beeluff-news', tour.id); } catch { if (store('beeluff-news') === tour.id) return; store('beeluff-news', tour.id); }
+  const box = $('#slides'), dots = $('#dots'), next = $('#tnext'), n = tour.slides.length; let at = 0;
+  for (const [i, t, d] of tour.slides) { const s = el('div'); s.append(el('i', i), el('h2', t), el('p', d)); box.append(s); dots.append(el('i')); }
+  const mark = () => { at = Math.max(0, Math.min(n - 1, Math.round(box.scrollLeft / (box.clientWidth || 1)))); [...dots.children].forEach((x, i) => x.classList.toggle('on', i === at)); next.textContent = at === n - 1 ? 'C’est parti !' : 'Suivant'; };
+  box.onscroll = mark; next.onclick = () => { Snd.tap(); if (at >= n - 1) return tourClose(); box.scrollTo({ left: (at + 1) * box.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); };
+  $('#tclose').onclick = tourClose; addEventListener('keydown', e => { if (e.key === 'Escape') tourClose(); }); $('#tour').hidden = false; mark();
+}
+// Lien d'invitation : pseudo déjà connu, on entre directement ; sinon il ne reste que le pseudo à écrire.
+function invited(c) {
+  if (S || ws || !/^[A-Z]{4}$/.test(c)) return; tourClose(); $('#code').value = c;
+  if ($('#name').value.trim()) enter({ t: 'join', code: c }); else { err('Écris ton pseudo, puis touche « Rejoindre ».'); $('#name').focus(); }
+}
+$('#name').onkeydown = e => { if (e.key === 'Enter' && $('#code').value.trim().length === 4) $('#join').click(); };
+if (urlCode) invited(urlCode);
+tourOpen();
+if (WEB) addEventListener('hashchange', () => invited(location.hash.slice(1).toUpperCase()));
 paint(); requestAnimationFrame(frame);
 window.READY = true;
 

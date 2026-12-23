@@ -32,10 +32,16 @@
     send(p, m) {
       super.send(p, m);
       if (this.casting || !p.peer) return;
+      if (m.t === 'nochat') { this.push(m, p.id); if (this.phase === 'lobby' || this.phase === 'final') this.flushEvents(); return; }
       if (m.t === 'ev') this.push(m, p.id);
       if (m.k === 'clover' || m.k === 'swap' || m.t === 'round') this.setRound();
     }
-    all(m) { super.all(m); if (m.t === 'end' || m.t === 'final') this.push(m); if (m.t === 'state') this.setState(); }
+    all(m) { super.all(m); if (m.t === 'end' || m.t === 'final') this.push(m);
+      if (m.t === 'chat') {
+        // Au plus 5 messages dans l'envoi, pour rester sous la limite de taille ; hors manche il n'y a pas d'image, on publie tout de suite.
+        this.push(m); const c = this.ring.filter(e => e.m.t === 'chat'); if (c.length > 5) this.ring = this.ring.filter(e => e !== c[0]);
+        if (this.phase === 'lobby' || this.phase === 'final') this.flushEvents();
+      } if (m.t === 'state') this.setState(); }
     put(o) { Object.assign(this.pub, o); if (this.net) quiet(this.net.presence(o)); }
     setState() {
       const s = this.state();
@@ -89,13 +95,14 @@
           if (!p) { refused[q.peer] = 1; r.put({ no: Object.keys(refused).slice(-6) }); continue; }
         }
         if (p.peer !== q.peer || !p.ws) {
-          p.peer = q.peer; p.gone = 0; p.nb = num(d.b); p.nm = num(d.m); p.input = null;
+          p.peer = q.peer; p.gone = 0; p.nb = num(d.b); p.nm = num(d.m); p.nc = Array.isArray(d.c) ? num(d.c[0]) : 0; p.input = null;
           p.ws = { readyState: 1, bufferedAmount: 0, send() {} };
           r.sendState(); if (r.map && r.phase !== 'lobby') r.setRound();
         }
         if (typeof d.r === 'string') r.rename(p, clean(d.r));
         const i = num(d.i, -1); r.input(p, i < 0 ? null : i * STEP);
         if (num(d.b) > p.nb) { p.nb = num(d.b); r.bite(p, num(d.bt)); }
+        if (Array.isArray(d.c) && num(d.c[0]) > p.nc) { p.nc = num(d.c[0]); if (typeof d.c[1] === 'string') r.chat(p, d.c[1].slice(0, 300)); }
         if (num(d.m) > p.nm) { p.nm = num(d.m); r.baa(p); }
       }
       for (const q of left) { const p = r.humans().find(x => x.peer === q.peer && x !== me); if (p && p.ws) { p.ws = null; p.gone = 0; p.input = null; r.sendState(); } }
@@ -115,7 +122,7 @@
 
     return {
       get(m) {
-        if (m.t === 'i') r.input(me, m.a); else if (m.t === 'b') r.bite(me, num(m.id)); else if (m.t === 'm') r.baa(me);
+        if (m.t === 'i') r.input(me, m.a); else if (m.t === 'b') r.bite(me, num(m.id)); else if (m.t === 'm') r.baa(me); else if (m.t === 'say') r.chat(me, m.x);
         else if (m.t === 'name') r.rename(me, clean(m.name));
         else if (m.t === 'cfg') r.setCfg(m.cfg);
         else if (m.t === 'start') { const e = r.start(); if (e) say({ t: 'err', m: e }); }
@@ -133,7 +140,7 @@
   // ---------- Ceux qui rejoignent ----------
   function guest(sock, m) {
     const code = String(m.code || '').toUpperCase(), token = m.token || uid(), say = x => sock.deliver(x);
-    let g = null, peer = null, me = 0, seq = -1, st = '', rd = '', data = null, snapN = -1, vis = null, over = false, away = 0, b = 0, z = 0;
+    let g = null, peer = null, me = 0, seq = -1, st = '', rd = '', data = null, snapN = -1, vis = null, over = false, away = 0, b = 0, z = 0, said = 0;
     const end = t => { if (over) return; api.stop(); say({ t: 'err', m: t, gone: 1 }); };
     const wait = setTimeout(() => { if (!me) end('Aucune partie avec ce code. Vérifie les 4 lettres, ou demande à l’hôte de rouvrir la page.'); }, P2P ? 25000 : 9000);
     function roundMsg(q) {
@@ -184,7 +191,7 @@
         if (!g) return;
         if (x.t === 'i') quiet(g.presence({ i: x.a === null ? -1 : ((Math.round(x.a / STEP) % 16) + 16) % 16 }));
         else if (x.t === 'name') quiet(g.presence({ r: clean(x.name) }));
-        else if (x.t === 'b') quiet(g.presence({ b: ++b, bt: num(x.id) })); else if (x.t === 'm') quiet(g.presence({ m: ++z }));
+        else if (x.t === 'b') quiet(g.presence({ b: ++b, bt: num(x.id) })); else if (x.t === 'm') quiet(g.presence({ m: ++z })); else if (x.t === 'say') quiet(g.presence({ c: [++said, Array.from(String(x.x)).slice(0, 60).join('')] }));
       },
       stop(bye) {
         if (over) return; over = true; clearTimeout(wait); clearInterval(watch);
